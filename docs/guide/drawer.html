@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawers - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html">Instalação</a>
+                    <a href="theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html">Alertas</a>
+                    <a href="modals.html">Modais</a>
+                    <a href="step-flow.html">Step Flow</a>
+                    <a href="drawer.html" class="active">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Drawers</h1>
+                <p class="lead">Painéis laterais deslizantes para menus, filtros ou detalhes.</p>
+            </header>
+
+            <section>
+                <h2>Posicionamento</h2>
+                <p>Drawers podem surgir de qualquer lado da tela: <code>left</code>, <code>right</code>, <code>top</code> ou <code>bottom</code>.</p>
+                
+                <div class="demo-box">
+                    <button class="btn" onclick="openDrawer('left')">Esquerda</button>
+                    <button class="btn" onclick="openDrawer('right')">Direita</button>
+                    <button class="btn" onclick="openDrawer('top')">Topo</button>
+                    <button class="btn" onclick="openDrawer('bottom')">Fundo</button>
+                </div>
+
+                <pre><code class="language-javascript">vex.drawer.open({
+    position: 'right',
+    width: 400,
+    title: 'Configurações',
+    content: '&lt;div&gt;Conteúdo HTML aqui...&lt;/div&gt;'
+});</code></pre>
+            </section>
+
+            <section>
+                <h2>Conteúdo Dinâmico</h2>
+                <p>Você pode passar strings HTML ou elementos DOM reais.</p>
+
+                <div class="demo-box">
+                    <button class="btn btn-primary" id="btn-custom-content">Conteúdo DOM</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+
+        window.openDrawer = (pos) => {
+            vex.drawer.open({
+                position: pos,
+                title: `Drawer ${pos}`,
+                content: `<div style="padding: 20px">
+                    <p>Este é um drawer posicionado em: <strong>${pos}</strong>.</p>
+                    <p>Clique fora ou no X para fechar.</p>
+                </div>`
+            });
+        };
+
+        document.getElementById('btn-custom-content').addEventListener('click', () => {
+            const el = document.createElement('div');
+            el.style.padding = '20px';
+            el.innerHTML = `
+                <h3>Elemento DOM</h3>
+                <p>Este conteúdo foi criado via document.createElement().</p>
+                <button class="vex-btn vex-btn-primary" id="inner-btn">Ação Interna</button>
+            `;
+            
+            el.querySelector('#inner-btn').onclick = () => {
+                vex.alert.success('Clicou no botão dentro do drawer!');
+            };
+
+            vex.drawer.open({
+                position: 'right',
+                title: 'DOM Element',
+                content: el
+            });
+        });
+    </script>
+</body>
+</html>

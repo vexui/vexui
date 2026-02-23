@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html">Instalação</a>
+                    <a href="theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html" class="active">Alertas</a>
+                    <a href="modals.html">Modais</a>
+                    <a href="step-flow.html">Step Flow</a>
+                    <a href="drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Alerts</h1>
+                <p class="lead">Notificações não-bloqueantes para feedback imediato.</p>
+            </header>
+
+            <section>
+                <h2>Tipos de Alerta</h2>
+                <p>O VexUI oferece diversos tipos semânticos de alertas prontos para uso.</p>
+                
+                <div class="demo-box">
+                    <button class="btn" onclick="vex.alert.success('Operação realizada com sucesso!')">Success</button>
+                    <button class="btn" onclick="vex.alert.error('Erro ao salvar dados.')">Error</button>
+                    <button class="btn" onclick="vex.alert.warning('Atenção: Espaço em disco baixo.')">Warning</button>
+                    <button class="btn" onclick="vex.alert.info('Nova atualização disponível.')">Info</button>
+                    <button class="btn" onclick="vex.alert.neutral('Rascunho salvo automaticamente.')">Neutral</button>
+                    <button class="btn" onclick="vex.alert.loading('Carregando recursos...')">Loading</button>
+                </div>
+
+                <pre><code class="language-javascript">vex.alert.success('Operação realizada com sucesso!');
+vex.alert.error('Erro ao salvar dados.');
+vex.alert.loading('Carregando recursos...');</code></pre>
+            </section>
+
+            <section>
+                <h2>Configuração Avançada</h2>
+                <p>Você pode customizar duração, posição e ações.</p>
+
+                <div class="code-block">
+                    <pre><code class="language-javascript">vex.alert.info('Atualização necessária', {
+    title: 'Sistema',
+    duration: 0, // Permanente
+    position: 'bottom',
+    actions: [
+        { 
+            label: 'Atualizar', 
+            onClick: (close) => { 
+                console.log('Atualizando...'); 
+                close(); 
+            } 
+        }
+    ]
+});</code></pre>
+                </div>
+                
+                <div class="demo-box">
+                    <button class="btn btn-primary" id="btn-advanced">Testar Alerta Avançado</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+        window.vex = vex; // Expose for inline onclicks
+
+        document.getElementById('btn-advanced').addEventListener('click', () => {
+            vex.alert.info('Atualização necessária', {
+                title: 'Sistema',
+                duration: 5000,
+                position: 'bottom',
+                actions: [
+                    { 
+                        label: 'Atualizar', 
+                        onClick: (close) => { 
+                            vex.alert.success('Atualizado!'); 
+                            close(); 
+                        } 
+                    }
+                ]
+            });
+        });
+    </script>
+</body>
+</html>

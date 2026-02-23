@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VexUI Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../dist/vexui.css">
+<script src="../../dist/vexui.umd.js"></script>
+<style>
+  :root {
+    --bg: #060810;
+    --border: rgba(255,255,255,0.07);
+    --text: #dde3f0;
+    --sidebar-w: 260px;
+    --nav-h: 64px;
+    --indigo: #6366f1;
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  
+  nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); background: rgba(6,8,16,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 100; display: flex; align-items: center; padding: 0 24px; justify-content: space-between; }
+  .logo { font-family: 'Instrument Serif', serif; font-size: 22px; font-style: italic; color: #fff; text-decoration: none; }
+  
+  .layout { display: flex; margin-top: var(--nav-h); min-height: calc(100vh - var(--nav-h)); }
+  
+  .sidebar { width: var(--sidebar-w); border-right: 1px solid var(--border); position: fixed; top: var(--nav-h); bottom: 0; left: 0; overflow-y: auto; padding: 24px 0; background: rgba(255,255,255,0.02); }
+  .nav-group { margin-bottom: 24px; }
+  .nav-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); padding: 0 24px; margin-bottom: 8px; font-weight: 600; }
+  .nav-item { display: block; padding: 8px 24px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: all 0.2s; border-left: 2px solid transparent; }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--indigo); border-left-color: var(--indigo); background: rgba(99,102,241,0.05); }
+  
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 48px; max-width: 900px; }
+  
+  h1 { font-family: 'Instrument Serif', serif; font-size: 48px; font-weight: 400; margin-bottom: 16px; }
+  h2 { font-size: 24px; margin-top: 48px; margin-bottom: 16px; font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 8px; color: #fff; }
+  h3 { font-size: 18px; margin-top: 32px; margin-bottom: 12px; font-weight: 600; color: #fff; }
+  p { line-height: 1.7; color: rgba(255,255,255,0.7); margin-bottom: 16px; }
+  code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; color: #c3e88d; }
+  pre { background: #0d1119; padding: 20px; border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; margin: 24px 0; }
+  
+  .demo-box { border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 24px 0; background: rgba(255,255,255,0.02); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; cursor: pointer; font-family: inherit; font-size: 14px; transition: all 0.2s; text-decoration: none; }
+  .btn:hover { background: rgba(255,255,255,0.1); }
+  .btn-primary { background: var(--indigo); border-color: var(--indigo); }
+  .btn-primary:hover { filter: brightness(1.1); }
+  
+  /* Syntax Highlighting overrides for manual spans if used */
+  .kw  { color: #c792ea; }
+  .fn  { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .cm  { color: rgba(221,227,240,0.28); }
+</style>
+</head>
+<body>
+  <nav>
+    <a href="../index.html" class="logo">VexUI</a>
+    <div>
+      <a href="https://github.com/vexui" target="_blank" class="btn">GitHub</a>
+    </div>
+  </nav>
+  
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-group">
+        <div class="nav-title">Guide</div>
+        <a href="getting-started.html" class="nav-item">Getting Started</a>
+        <a href="alerts.html" class="nav-item">Alerts</a>
+        <a href="modals.html" class="nav-item">Modals</a>
+        <a href="step-flow.html" class="nav-item">Step Flow</a>
+        <a href="drawer.html" class="nav-item">Drawer</a>
+        <a href="theming.html" class="nav-item">Theming</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">API</div>
+        <a href="../api/reference.html" class="nav-item">Reference</a>
+      </div>
+    </aside>
+    
+    <main class="main">
+      <!-- CONTENT_HERE -->
+    </main>
+  </div>
+  
+  <script>
+    const path = window.location.pathname.split('/').pop();
+    document.querySelectorAll('.nav-item').forEach(el => {
+      if (el.getAttribute('href') === path) el.classList.add('active');
+    });
+  </script>
+</body>
+</html>

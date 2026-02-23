@@ -1,0 +1,60 @@
+{
+  "name": "vexui",
+  "version": "1.0.0",
+  "description": "Sistema completo de feedback visual — Alerts, Modals, Drawers, Step Flows. Zero deps.",
+  "main": "dist/vexui.cjs.js",
+  "module": "dist/vexui.esm.js",
+  "types": "dist/vexui.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/vexui.d.ts",
+      "import": "./dist/vexui.esm.js",
+      "require": "./dist/vexui.cjs.js"
+    },
+    "./react": {
+      "types": "./dist/adapters/react.d.ts",
+      "import": "./dist/adapters/react.esm.js",
+      "require": "./dist/adapters/react.cjs.js"
+    },
+    "./vue": {
+      "types": "./dist/adapters/vue.d.ts",
+      "import": "./dist/adapters/vue.esm.js",
+      "require": "./dist/adapters/vue.cjs.js"
+    },
+    "./svelte": {
+      "types": "./dist/adapters/svelte.d.ts",
+      "import": "./dist/adapters/svelte.esm.js",
+      "require": "./dist/adapters/svelte.cjs.js"
+    },
+    "./themes/*": "./dist/themes/*",
+    "./css": "./dist/vexui.css"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "alert",
+    "modal",
+    "notification",
+    "feedback",
+    "ui",
+    "glassmorphism"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "@types/react": "^18.0.0",
+    "react": "^18.0.0",
+    "svelte": "^5.53.3",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.0.18",
+    "vue": "^3.0.0"
+  }
+}

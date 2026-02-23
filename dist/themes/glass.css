@@ -1,0 +1,22 @@
+/* VexUI Glass Theme (Default) */
+/* This theme is applied by default in tokens.css */
+/* Importing this file ensures glass tokens are active if they were overridden */
+
+:root {
+  --vex-blur: 20px;
+  --vex-backdrop-blur: 12px;
+  --vex-radius-alert: 14px;
+  --vex-radius-modal: 22px;
+  
+  /* Reset colors to default glass values */
+  --vex-success-bg:      rgba(5, 25, 14, 0.88);
+  --vex-success-border:  rgba(34, 197, 94, 0.28);
+  --vex-success-text:    #dcfce7;
+  
+  --vex-error-bg:      rgba(25, 5, 5, 0.88);
+  --vex-error-border:  rgba(239, 68, 68, 0.28);
+  --vex-error-text:    #fee2e2;
+  
+  --vex-modal-bg:      rgba(10, 14, 26, 0.95);
+  --vex-neutral-text:  #e2e8f0;
+}

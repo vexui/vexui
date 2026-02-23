@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step Flow - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html">Instalação</a>
+                    <a href="theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html">Alertas</a>
+                    <a href="modals.html">Modais</a>
+                    <a href="step-flow.html" class="active">Step Flow</a>
+                    <a href="drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Step Flow</h1>
+                <p class="lead">Wizards passo-a-passo para fluxos complexos de entrada de dados.</p>
+            </header>
+
+            <section>
+                <h2>Exemplo Básico</h2>
+                <p>O <code>vex.flow.start()</code> aceita um array de passos e gerencia a navegação entre eles automaticamente.</p>
+                
+                <div class="demo-box">
+                    <button class="btn btn-primary" id="btn-flow">Iniciar Wizard</button>
+                </div>
+
+                <pre><code class="language-javascript">const result = await vex.flow.start([
+    {
+        title: 'Dados Pessoais',
+        fields: [
+            { name: 'nome', label: 'Nome', type: 'text', required: true }
+        ]
+    },
+    {
+        title: 'Contato',
+        fields: [
+            { name: 'email', label: 'Email', type: 'email', required: true }
+        ]
+    }
+]);</code></pre>
+            </section>
+
+            <section>
+                <h2>Passos Condicionais</h2>
+                <p>Você pode mostrar ou ocultar passos com base nos dados preenchidos anteriormente usando a propriedade <code>condition</code>.</p>
+                
+                <div class="demo-box">
+                    <button class="btn" id="btn-flow-cond">Wizard Condicional</button>
+                </div>
+
+                <pre><code class="language-javascript">vex.flow.start([
+    {
+        title: 'Tipo de Usuário',
+        fields: [{ name: 'type', type: 'select', options: ['Pessoa Física', 'Empresa'] }]
+    },
+    {
+        title: 'Dados da Empresa',
+        condition: (data) => data.type === 'Empresa',
+        fields: [{ name: 'cnpj', label: 'CNPJ', type: 'text' }]
+    }
+]);</code></pre>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+
+        document.getElementById('btn-flow').addEventListener('click', async () => {
+            const result = await vex.flow.start([
+                {
+                    title: 'Identificação',
+                    fields: [
+                        { name: 'nome', label: 'Nome Completo', type: 'text', required: true }
+                    ]
+                },
+                {
+                    title: 'Preferências',
+                    fields: [
+                        { name: 'newsletter', label: 'Receber novidades?', type: 'checkbox' }
+                    ]
+                }
+            ]);
+            
+            if (result) vex.alert.success('Cadastro finalizado!');
+        });
+
+        document.getElementById('btn-flow-cond').addEventListener('click', async () => {
+            const result = await vex.flow.start([
+                {
+                    title: 'Perfil',
+                    fields: [
+                        { name: 'role', label: 'Você é:', type: 'select', options: ['Dev', 'Designer', 'Manager'] }
+                    ]
+                },
+                {
+                    title: 'Ferramentas Dev',
+                    condition: (data) => data.role === 'Dev',
+                    fields: [
+                        { name: 'lang', label: 'Linguagem favorita', type: 'text' }
+                    ]
+                },
+                {
+                    title: 'Ferramentas Design',
+                    condition: (data) => data.role === 'Designer',
+                    fields: [
+                        { name: 'tool', label: 'Ferramenta favorita', type: 'select', options: ['Figma', 'Sketch', 'Adobe XD'] }
+                    ]
+                }
+            ]);
+
+            if (result) {
+                console.log(result);
+                vex.alert.success('Obrigado pelas informações!');
+            }
+        });
+    </script>
+</body>
+</html>

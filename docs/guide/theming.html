@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temas e Customização - VexUI</title>
+    <!-- <link rel="stylesheet" href="../../src/css/vex-ui.css"> Removed broken link -->
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <!-- Pré-carregar temas para demo -->
+    <link rel="stylesheet" href="../../src/themes/neon.css" id="theme-neon" disabled>
+    <link rel="stylesheet" href="../../src/themes/minimal.css" id="theme-minimal" disabled>
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <style>
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--vex-neutral-border);
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .variable-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+        }
+        .variable-name {
+            font-family: monospace;
+            color: var(--vex-info-text);
+            flex: 1;
+        }
+        .theme-card {
+            border: 1px solid var(--vex-neutral-border);
+            border-radius: var(--vex-radius-modal);
+            padding: 20px;
+            margin-bottom: 20px;
+            background: var(--vex-neutral-bg);
+            transition: all 0.3s ease;
+        }
+        .theme-card:hover {
+            border-color: var(--vex-info-border);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html">Instalação</a>
+                    <a href="theming.html" class="active">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html">Alertas</a>
+                    <a href="modals.html">Modais</a>
+                    <a href="step-flow.html">Step Flow</a>
+                    <a href="drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Temas e Customização</h1>
+                <p class="lead">Personalize a aparência do VexUI para combinar perfeitamente com a sua marca usando variáveis CSS e o Theme Manager.</p>
+            </header>
+
+            <!-- Introdução -->
+            <section id="introduction">
+                <h2>Como Funciona</h2>
+                <p>O VexUI é construído inteiramente com CSS Variables (Custom Properties). Isso significa que você pode alterar quase qualquer aspecto visual — cores, espaçamentos, sombras, bordas — apenas sobrescrevendo essas variáveis no <code>:root</code> ou usando nossa API JavaScript.</p>
+                
+                <div class="code-block">
+                    <pre><code class="language-css">/* Exemplo de customização via CSS */
+:root {
+  --vex-radius-alert: 4px;       /* Bordas mais quadradas */
+  --vex-success-accent: #10b981; /* Verde esmeralda */
+  --vex-font: 'Inter', sans-serif; /* Fonte customizada */
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Interactive Demo -->
+            <section id="live-customizer">
+                <h2>Customizador Ao Vivo</h2>
+                <p>Experimente alterar as variáveis abaixo e veja como os componentes reagem instantaneamente.</p>
+
+                <div class="demo-container">
+                    <div class="grid-2">
+                        <!-- Controls -->
+                        <div class="panel">
+                            <h3>Variáveis Globais</h3>
+                            <div class="form-group">
+                                <label>Cor Primária (Accent)</label>
+                                <input type="color" id="input-accent" value="#6366f1">
+                            </div>
+                            <div class="form-group">
+                                <label>Border Radius (Alerts)</label>
+                                <input type="range" id="input-radius" min="0" max="30" value="14">
+                                <span id="val-radius">14px</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Blur do Fundo</label>
+                                <input type="range" id="input-blur" min="0" max="50" value="20">
+                                <span id="val-blur">20px</span>
+                            </div>
+                            
+                            <h3 class="mt-4">Temas Prontos</h3>
+                            <div class="btn-group">
+                                <button class="btn" onclick="applyTheme('default')">Padrão</button>
+                                <button class="btn" onclick="applyTheme('neon')">Neon</button>
+                                <button class="btn" onclick="applyTheme('minimal')">Minimal</button>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="preview-area" style="background: var(--vex-neutral-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--vex-neutral-border);">
+                            <h4 style="margin-top:0">Preview</h4>
+                            
+                            <!-- Alert Preview -->
+                            <div class="vex-alert vex-info" style="position: relative; margin-bottom: 15px; width: 100%; opacity: 1; transform: none; display: flex;">
+                                <div class="alert-icon">ℹ️</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Nova atualização</div>
+                                    <div class="alert-msg">O sistema foi atualizado com sucesso.</div>
+                                </div>
+                            </div>
+
+                            <!-- Button Preview -->
+                            <button class="vex-btn vex-btn-primary">Ação Principal</button>
+                            <button class="vex-btn">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Variáveis -->
+            <section id="variables">
+                <h2>Variáveis Principais</h2>
+                <p>Aqui estão as variáveis mais comuns que você pode querer ajustar.</p>
+
+                <h3>Cores Semânticas</h3>
+                <div class="table-responsive">
+                    <table class="api-table">
+                        <thead>
+                            <tr>
+                                <th>Variável</th>
+                                <th>Descrição</th>
+                                <th>Padrão</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>--vex-success-accent</code></td>
+                                <td>Cor principal de sucesso</td>
+                                <td><span class="color-swatch" style="background:#22c55e"></span> #22c55e</td>
+                            </tr>
+                            <tr>
+                                <td><code>--vex-error-accent</code></td>
+                                <td>Cor principal de erro</td>
+                                <td><span class="color-swatch" style="background:#ef4444"></span> #ef4444</td>
+                            </tr>
+                            <tr>
+                                <td><code>--vex-warning-accent</code></td>
+                                <td>Cor principal de aviso</td>
+                                <td><span class="color-swatch" style="background:#f59e0b"></span> #f59e0b</td>
+                            </tr>
+                            <tr>
+                                <td><code>--vex-info-accent</code></td>
+                                <td>Cor principal de informação</td>
+                                <td><span class="color-swatch" style="background:#6366f1"></span> #6366f1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Layout e Dimensões</h3>
+                <table class="api-table">
+                    <tr>
+                        <td><code>--vex-radius-alert</code></td>
+                        <td>Arredondamento dos alertas</td>
+                        <td>14px</td>
+                    </tr>
+                    <tr>
+                        <td><code>--vex-radius-modal</code></td>
+                        <td>Arredondamento dos modais</td>
+                        <td>22px</td>
+                    </tr>
+                    <tr>
+                        <td><code>--vex-blur</code></td>
+                        <td>Intensidade do efeito de vidro (glassmorphism)</td>
+                        <td>20px</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- API JavaScript -->
+            <section id="js-api">
+                <h2>API JavaScript</h2>
+                <p>O <code>ThemeManager</code> permite manipular o tema programaticamente.</p>
+
+                <div class="code-block">
+                    <pre><code class="language-javascript">import { vex } from 'vex-ui';
+
+// Alternar entre Claro/Escuro/Auto
+vex.theme.setTheme('dark'); 
+vex.theme.setTheme('light');
+vex.theme.setTheme('auto'); // Segue o sistema
+
+// Injetar variáveis dinamicamente
+vex.theme.setTokens({
+    '--vex-radius-alert': '4px',
+    '--vex-success-bg': '#000000',
+    '--vex-success-text': '#00ff00'
+});
+
+// Verificar tema atual
+console.log(vex.theme.getTheme()); // 'dark' | 'light' | 'auto'</code></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+
+        // Demo logic
+        const root = document.documentElement;
+        
+        // Inputs
+        const accentInput = document.getElementById('input-accent');
+        const radiusInput = document.getElementById('input-radius');
+        const blurInput = document.getElementById('input-blur');
+
+        // Listeners
+        accentInput.addEventListener('input', (e) => {
+            const color = e.target.value;
+            vex.theme.setTokens({
+                '--vex-info-accent': color,
+                '--vex-info-border': color + '40', // 25% opacity
+                '--vex-info-icon-bg': color + '20' // 12% opacity
+            });
+        });
+
+        radiusInput.addEventListener('input', (e) => {
+            const val = e.target.value + 'px';
+            document.getElementById('val-radius').textContent = val;
+            vex.theme.setTokens({ '--vex-radius-alert': val });
+        });
+
+        blurInput.addEventListener('input', (e) => {
+            const val = e.target.value + 'px';
+            document.getElementById('val-blur').textContent = val;
+            vex.theme.setTokens({ '--vex-blur': val });
+        });
+
+        // Theme Switcher Logic
+        window.applyTheme = (name) => {
+            // Reset to default first
+            document.querySelectorAll('link[id^="theme-"]').forEach(link => link.disabled = true);
+            
+            if (name === 'default') {
+                // Clear inline overrides
+                root.removeAttribute('style');
+                return;
+            }
+
+            const link = document.getElementById(`theme-${name}`);
+            if (link) {
+                link.disabled = false;
+                // Force re-render/repaint might be needed in some browsers
+            }
+        };
+    </script>
+</body>
+</html>

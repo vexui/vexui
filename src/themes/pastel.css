@@ -1,0 +1,21 @@
+/* VexUI Pastel Theme */
+:root {
+  --vex-blur: 0px;
+  --vex-backdrop-blur: 4px;
+  --vex-radius-alert: 20px;
+  --vex-radius-modal: 24px;
+  --vex-shadow: 0 4px 15px rgba(0,0,0,0.03);
+
+  --vex-success-bg:      #f0fdf4;
+  --vex-success-border:  #bbf7d0;
+  --vex-success-text:    #15803d;
+  --vex-success-accent:  #22c55e;
+
+  --vex-error-bg:      #fff1f2;
+  --vex-error-border:  #fecdd3;
+  --vex-error-text:    #be123c;
+  --vex-error-accent:  #f43f5e;
+  
+  --vex-modal-bg:      #fdf4ff;
+  --vex-neutral-text:  #4a044e;
+}

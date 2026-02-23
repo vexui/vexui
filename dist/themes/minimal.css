@@ -1,0 +1,35 @@
+/* VexUI Minimal Theme */
+:root {
+  --vex-blur: 0px;
+  --vex-backdrop-blur: 2px;
+  --vex-radius-alert: 2px;
+  --vex-radius-modal: 4px;
+  --vex-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  --vex-border-width: 0px;
+
+  --vex-success-bg:      #ffffff;
+  --vex-success-border:  transparent;
+  --vex-success-text:    #065f46;
+  --vex-success-accent:  #10b981;
+
+  --vex-error-bg:      #ffffff;
+  --vex-error-border:  transparent;
+  --vex-error-text:    #991b1b;
+  --vex-error-accent:  #ef4444;
+  
+  /* ... others ... */
+  --vex-modal-bg:      #ffffff;
+  --vex-neutral-text:  #111827;
+}
+
+/* Minimal override specific styles */
+.vex-alert {
+  border: none;
+  border-left: 3px solid var(--vex-info-accent);
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.vex-success { border-left-color: #10b981; }
+.vex-error   { border-left-color: #ef4444; }
+.vex-warning { border-left-color: #f59e0b; }
+.vex-info    { border-left-color: #3b82f6; }

@@ -1,0 +1,45 @@
+/* VexUI Neon Theme */
+:root {
+  --vex-blur: 10px;
+  --vex-backdrop-blur: 5px;
+  --vex-radius-alert: 4px;
+  --vex-radius-modal: 8px;
+  --vex-shadow: 0 0 15px rgba(0,0,0,0.5);
+
+  --vex-success-bg:      rgba(0, 30, 10, 0.95);
+  --vex-success-border:  #00ff7f;
+  --vex-success-text:    #00ff7f;
+  --vex-success-accent:  #00ff7f;
+  
+  --vex-error-bg:      rgba(30, 0, 0, 0.95);
+  --vex-error-border:  #ff3232;
+  --vex-error-text:    #ff3232;
+  --vex-error-accent:  #ff3232;
+
+  --vex-warning-bg:      rgba(30, 20, 0, 0.95);
+  --vex-warning-border:  #ffff00;
+  --vex-warning-text:    #ffff00;
+  --vex-warning-accent:  #ffff00;
+
+  --vex-info-bg:      rgba(0, 0, 30, 0.95);
+  --vex-info-border:  #00ffff;
+  --vex-info-text:    #00ffff;
+  --vex-info-accent:  #00ffff;
+
+  --vex-neutral-bg:      rgba(10, 10, 10, 0.95);
+  --vex-neutral-border:  #ffffff;
+  --vex-neutral-text:    #ffffff;
+  
+  --vex-modal-bg:      #050a12;
+  --vex-modal-border:  #00ffff;
+  --vex-drawer-bg:     #050a12;
+  --vex-drawer-border: #00ffff;
+}
+
+.vex-alert, .vex-modal {
+  box-shadow: 0 0 10px var(--vex-info-border);
+}
+.vex-success { box-shadow: 0 0 10px #00ff7f; text-shadow: 0 0 5px #00ff7f; }
+.vex-error   { box-shadow: 0 0 10px #ff3232; text-shadow: 0 0 5px #ff3232; }
+.vex-warning { box-shadow: 0 0 10px #ffff00; text-shadow: 0 0 5px #ffff00; }
+.vex-info    { box-shadow: 0 0 10px #00ffff; text-shadow: 0 0 5px #00ffff; }

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referência da API - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <style>
+        .api-signature {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid var(--vex-info-accent);
+            margin-bottom: 10px;
+            overflow-x: auto;
+        }
+        .param-table td:first-child {
+            font-family: monospace;
+            color: var(--vex-info-accent);
+            font-weight: bold;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            background: rgba(255,255,255,0.1);
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="../guide/getting-started.html">Instalação</a>
+                    <a href="../guide/theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="../guide/alerts.html">Alertas</a>
+                    <a href="../guide/modals.html">Modais</a>
+                    <a href="../guide/step-flow.html">Step Flow</a>
+                    <a href="../guide/drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="reference.html" class="active">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Referência da API</h1>
+                <p class="lead">Documentação técnica completa de todas as classes, métodos e interfaces do VexUI.</p>
+            </header>
+
+            <div class="toc">
+                <h3>Índice</h3>
+                <ul>
+                    <li><a href="#alerts">Alerts (Notificações)</a></li>
+                    <li><a href="#modals">Modals & Forms</a></li>
+                    <li><a href="#flow">Step Flow (Wizard)</a></li>
+                    <li><a href="#drawer">Drawers (Painéis)</a></li>
+                    <li><a href="#theme">Theme Manager</a></li>
+                </ul>
+            </div>
+
+            <hr>
+
+            <!-- Alerts API -->
+            <section id="alerts">
+                <h2>Alerts</h2>
+                <p>Namespace: <code>vex.alert</code> ou instância de <code>AlertEngine</code>.</p>
+
+                <div class="api-method">
+                    <h3>Métodos de Criação</h3>
+                    <div class="api-signature">
+                        success(message: string, options?: AlertOptions): void<br>
+                        error(message: string, options?: AlertOptions): void<br>
+                        warning(message: string, options?: AlertOptions): void<br>
+                        info(message: string, options?: AlertOptions): void<br>
+                        loading(message: string, options?: AlertOptions): void
+                    </div>
+                </div>
+
+                <h3>Interface <code>AlertOptions</code></h3>
+                <div class="table-responsive">
+                    <table class="api-table param-table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Tipo</th>
+                                <th>Padrão</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>message</td>
+                                <td><span class="type-badge">string</span></td>
+                                <td>-</td>
+                                <td>Mensagem principal do alerta.</td>
+                            </tr>
+                            <tr>
+                                <td>title</td>
+                                <td><span class="type-badge">string</span></td>
+                                <td>-</td>
+                                <td>Título opcional em negrito acima da mensagem.</td>
+                            </tr>
+                            <tr>
+                                <td>duration</td>
+                                <td><span class="type-badge">number</span></td>
+                                <td>3000</td>
+                                <td>Tempo em ms. 0 para persistente.</td>
+                            </tr>
+                            <tr>
+                                <td>position</td>
+                                <td><span class="type-badge">'top' | 'bottom'</span></td>
+                                <td>'top'</td>
+                                <td>Posição vertical na tela.</td>
+                            </tr>
+                            <tr>
+                                <td>actions</td>
+                                <td><span class="type-badge">AlertAction[]</span></td>
+                                <td>[]</td>
+                                <td>Botões de ação dentro do alerta.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Modals API -->
+            <section id="modals">
+                <h2>Modals</h2>
+                <p>Namespace: <code>vex.modal</code>.</p>
+
+                <div class="api-method">
+                    <h3>confirm()</h3>
+                    <p>Abre um modal de confirmação e retorna uma Promise.</p>
+                    <div class="api-signature">
+                        confirm(options: ModalOptions): Promise&lt;boolean&gt;
+                    </div>
+                </div>
+
+                <div class="api-method">
+                    <h3>form()</h3>
+                    <p>Abre um modal com formulário gerado dinamicamente.</p>
+                    <div class="api-signature">
+                        form(options: FormOptions): Promise&lt;Record&lt;string, any&gt; | null&gt;
+                    </div>
+                </div>
+
+                <h3>Interface <code>ModalOptions</code></h3>
+                <div class="table-responsive">
+                    <table class="api-table param-table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>title</td>
+                                <td><span class="type-badge">string</span></td>
+                                <td>Título do modal.</td>
+                            </tr>
+                            <tr>
+                                <td>message</td>
+                                <td><span class="type-badge">string</span></td>
+                                <td>Texto descritivo do corpo.</td>
+                            </tr>
+                            <tr>
+                                <td>type</td>
+                                <td><span class="type-badge">'danger' | 'warning' | 'info' | 'success'</span></td>
+                                <td>Define a cor de destaque e ícone.</td>
+                            </tr>
+                            <tr>
+                                <td>closeOnBackdrop</td>
+                                <td><span class="type-badge">boolean</span></td>
+                                <td>Se clicar fora fecha o modal.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Interface <code>FormOptions</code> (Estende ModalOptions)</h3>
+                <div class="table-responsive">
+                    <table class="api-table param-table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>fields</td>
+                                <td><span class="type-badge">FormField[]</span></td>
+                                <td>Array de definições de campos.</td>
+                            </tr>
+                            <tr>
+                                <td>validate</td>
+                                <td><span class="type-badge">Function</span></td>
+                                <td>Função de validação customizada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Flow API -->
+            <section id="flow">
+                <h2>Step Flow</h2>
+                <p>Namespace: <code>vex.flow</code>.</p>
+
+                <div class="api-method">
+                    <h3>start()</h3>
+                    <p>Inicia um wizard passo-a-passo.</p>
+                    <div class="api-signature">
+                        start(steps: FlowStep[]): Promise&lt;Record&lt;string, any&gt; | null&gt;
+                    </div>
+                </div>
+
+                <h3>Interface <code>FlowStep</code></h3>
+                <div class="table-responsive">
+                    <table class="api-table param-table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>title</td>
+                                <td><span class="type-badge">string</span></td>
+                                <td>Título do passo atual.</td>
+                            </tr>
+                            <tr>
+                                <td>fields</td>
+                                <td><span class="type-badge">FormField[]</span></td>
+                                <td>Campos do formulário deste passo.</td>
+                            </tr>
+                            <tr>
+                                <td>condition</td>
+                                <td><span class="type-badge">(data) => boolean</span></td>
+                                <td>Função para decidir se exibe este passo.</td>
+                            </tr>
+                            <tr>
+                                <td>beforeNext</td>
+                                <td><span class="type-badge">(data) => Promise</span></td>
+                                <td>Hook executado antes de avançar (bom para validação async).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Drawer API -->
+            <section id="drawer">
+                <h2>Drawer</h2>
+                <p>Namespace: <code>vex.drawer</code>.</p>
+
+                <div class="api-method">
+                    <h3>open()</h3>
+                    <p>Abre um painel lateral/superior/inferior.</p>
+                    <div class="api-signature">
+                        open(options: DrawerOptions): { close: () => void }
+                    </div>
+                </div>
+
+                <h3>Interface <code>DrawerOptions</code></h3>
+                <div class="table-responsive">
+                    <table class="api-table param-table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Tipo</th>
+                                <th>Padrão</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>position</td>
+                                <td><span class="type-badge">'left'|'right'|'top'|'bottom'</span></td>
+                                <td>Required</td>
+                                <td>Lado da tela onde abre.</td>
+                            </tr>
+                            <tr>
+                                <td>content</td>
+                                <td><span class="type-badge">string | HTMLElement</span></td>
+                                <td>Required</td>
+                                <td>Conteúdo HTML do drawer.</td>
+                            </tr>
+                            <tr>
+                                <td>width</td>
+                                <td><span class="type-badge">number</span></td>
+                                <td>-</td>
+                                <td>Largura em px (para left/right).</td>
+                            </tr>
+                            <tr>
+                                <td>persistent</td>
+                                <td><span class="type-badge">boolean</span></td>
+                                <td>false</td>
+                                <td>Se impede fechar ao clicar fora.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Theme API -->
+            <section id="theme">
+                <h2>Theme Manager</h2>
+                <p>Namespace: <code>vex.theme</code>.</p>
+
+                <div class="api-method">
+                    <h3>setTheme()</h3>
+                    <div class="api-signature">
+                        setTheme(mode: 'dark' | 'light' | 'auto'): void
+                    </div>
+                </div>
+
+                <div class="api-method">
+                    <h3>setTokens()</h3>
+                    <div class="api-signature">
+                        setTokens(tokens: Record&lt;string, string&gt;): void
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

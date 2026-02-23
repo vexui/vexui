@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VexUI — Sistema Completo de Feedback Visual</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../dist/vexui.css">
+  <script src="../dist/vexui.umd.js"></script>
+  <style>
+
+/* ════════════════════════════════════════════
+   RESET & ROOT
+════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --bg:         #060810;
+  --bg2:        #0a0e1a;
+  --bg3:        #0f1525;
+  --surface:    rgba(255,255,255,0.032);
+  --surface2:   rgba(255,255,255,0.06);
+  --border:     rgba(255,255,255,0.07);
+  --border2:    rgba(255,255,255,0.12);
+  --text:       #dde3f0;
+  --muted:      rgba(221,227,240,0.45);
+  --muted2:     rgba(221,227,240,0.25);
+
+  --indigo:     #6366f1;
+  --indigo2:    #818cf8;
+  --cyan:       #22d3ee;
+  --emerald:    #34d399;
+  --rose:       #fb7185;
+  --amber:      #fbbf24;
+
+  --c-success:  #22c55e;
+  --c-error:    #ef4444;
+  --c-warning:  #f59e0b;
+  --c-info:     #6366f1;
+  --c-neutral:  #94a3b8;
+
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Instrument Serif', serif;
+  --sans: 'DM Sans', sans-serif;
+
+  --r: 14px;
+  --page: 1120px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Noise texture overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ════════════════════════════════════════════
+   LAYOUT
+════════════════════════════════════════════ */
+.page-wrap { position: relative; z-index: 1; }
+.container { max-width: var(--page); margin: 0 auto; padding: 0 32px; }
+
+/* ════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 64px;
+  background: rgba(6,8,16,0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: var(--serif); font-size: 22px; font-style: italic;
+  background: linear-gradient(120deg, #fff 0%, var(--indigo2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: -0.01em;
+}
+
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a {
+  color: var(--muted); font-size: 14px; text-decoration: none;
+  font-weight: 500; transition: color 0.2s; letter-spacing: 0.01em;
+}
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  padding: 9px 20px; border-radius: 10px;
+  background: var(--indigo); color: #fff !important;
+  font-weight: 600; font-size: 13px !important;
+  transition: all 0.2s !important; border: 1px solid rgba(99,102,241,0.5);
+}
+.nav-cta:hover { background: var(--indigo2) !important; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,0.35); }
+
+/* ════════════════════════════════════════════
+   HERO
+════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 120px 0 80px;
+  position: relative; overflow: hidden;
+}
+
+/* Hero gradient orbs */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 20%, rgba(99,102,241,0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 70%, rgba(34,211,238,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 50% 100%, rgba(52,211,153,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Animated grid */
+.hero-grid {
+  position: absolute; inset: 0; overflow: hidden;
+  background-image:
+    linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+.hero-inner {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+  width: 100%; max-width: var(--page); margin: 0 auto; padding: 0 32px;
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(99,102,241,0.3);
+  background: rgba(99,102,241,0.08);
+  border-radius: 100px; padding: 5px 14px 5px 8px;
+  font-family: var(--mono); font-size: 11px; color: var(--indigo2);
+  letter-spacing: 0.06em; margin-bottom: 24px;
+  animation: fade-up 0.6s ease both;
+}
+.eyebrow-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4);
+  display: flex; align-items: center; justify-content: center; font-size: 10px;
+}
+
+.hero-title {
+  font-family: var(--serif); font-size: clamp(52px, 6vw, 80px);
+  line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 24px;
+  animation: fade-up 0.6s 0.1s ease both;
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(130deg, var(--indigo2) 0%, var(--cyan) 60%, var(--emerald) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.hero-desc {
+  font-size: 17px; color: var(--muted); line-height: 1.7;
+  max-width: 480px; margin-bottom: 40px; font-weight: 300;
+  animation: fade-up 0.6s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  animation: fade-up 0.6s 0.3s ease both;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 12px;
+  background: var(--indigo); color: #fff;
+  font-family: var(--sans); font-size: 15px; font-weight: 600;
+  border: 1px solid rgba(99,102,241,0.5); cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+}
+.btn-primary:hover { background: var(--indigo2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.4); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 12px;
+  background: var(--surface); color: var(--text);
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  border: 1px solid var(--border2); cursor: pointer;
+  transition: all 0.2s; text-decoration: none;
+}
+.btn-ghost:hover { background: var(--surface2); border-color: rgba(255,255,255,0.18); }
+
+/* Hero stats */
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 48px;
+  animation: fade-up 0.6s 0.4s ease both;
+}
+.stat-item { display: flex; flex-direction: column; gap: 2px; }
+.stat-num { font-family: var(--serif); font-size: 28px; font-style: italic; color: var(--text); }
+.stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Hero mockup */
+.hero-visual {
+  position: relative;
+  animation: fade-up 0.6s 0.2s ease both;
+}
+
+.mockup-window {
+  background: rgba(15,21,37,0.9);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+}
+
+.mockup-topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.025);
+}
+.mock-dots { display: flex; gap: 6px; }
+.mock-dots span {
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.mock-dots span:nth-child(1) { background: rgba(239,68,68,0.6); }
+.mock-dots span:nth-child(2) { background: rgba(245,158,11,0.6); }
+.mock-dots span:nth-child(3) { background: rgba(34,197,94,0.6); }
+.mock-url {
+  flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  text-align: center;
+}
+
+.mockup-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Live alert previews in hero */
+.preview-alert {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 12px; border: 1px solid;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(12px);
+  animation: alert-cascade 0.5s ease both;
+}
+.preview-alert::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, transparent 50%);
+}
+.pa-success { background: rgba(5,28,15,0.85); border-color: rgba(34,197,94,0.3); }
+.pa-error   { background: rgba(28,5,5,0.85);  border-color: rgba(239,68,68,0.3); }
+.pa-info    { background: rgba(5,8,28,0.85);  border-color: rgba(99,102,241,0.3); }
+.pa-warning { background: rgba(28,20,4,0.85); border-color: rgba(245,158,11,0.3); }
+
+.pa-icon {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.pa-success .pa-icon { background: rgba(34,197,94,0.15); }
+.pa-error   .pa-icon { background: rgba(239,68,68,0.15); }
+.pa-info    .pa-icon { background: rgba(99,102,241,0.15); }
+.pa-warning .pa-icon { background: rgba(245,158,11,0.15); }
+
+.pa-body { flex: 1; }
+.pa-title { font-size: 13px; font-weight: 600; margin-bottom: 1px; }
+.pa-msg   { font-size: 11.5px; opacity: 0.6; }
+
+.pa-prog {
+  position: absolute; bottom: 0; left: 0; height: 2px;
+  border-radius: 0 1px 0 0;
+}
+.pa-success .pa-prog { background: var(--c-success); width: 65%; }
+.pa-error   .pa-prog { background: var(--c-error);   width: 30%; }
+.pa-info    .pa-prog { background: var(--indigo);     width: 80%; }
+.pa-warning .pa-prog { background: var(--c-warning);  width: 45%; }
+
+@keyframes alert-cascade {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.preview-alert:nth-child(1) { animation-delay: 0.5s; }
+.preview-alert:nth-child(2) { animation-delay: 0.7s; }
+.preview-alert:nth-child(3) { animation-delay: 0.9s; }
+.preview-alert:nth-child(4) { animation-delay: 1.1s; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════
+   SECTION SHARED
+════════════════════════════════════════════ */
+section { padding: 100px 0; position: relative; }
+
+.section-header { text-align: center; margin-bottom: 72px; }
+.eyebrow-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--indigo2);
+  background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 100px; padding: 5px 14px; margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--serif); font-size: clamp(36px, 4vw, 54px);
+  line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 16px;
+}
+.section-title em { font-style: italic; color: var(--indigo2); }
+
+.section-desc {
+  font-size: 16px; color: var(--muted); max-width: 540px;
+  margin: 0 auto; line-height: 1.7; font-weight: 300;
+}
+
+/* ════════════════════════════════════════════
+   LOGOS / TRUST BAR
+════════════════════════════════════════════ */
+.trust-bar {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.trust-inner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 48px; flex-wrap: wrap;
+}
+.trust-label { font-size: 12px; color: var(--muted2); letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--mono); }
+.trust-tech {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--muted); font-weight: 500;
+}
+.trust-tech-icon { font-size: 18px; }
+
+/* ════════════════════════════════════════════
+   ALERTS SECTION
+════════════════════════════════════════════ */
+.alerts-section { background: var(--bg); }
+
+.demo-tabs {
+  display: flex; gap: 4px; margin-bottom: 32px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 5px; width: fit-content; margin: 0 auto 32px;
+}
+.demo-tab {
+  padding: 9px 20px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; color: var(--muted); border: none; background: none;
+  font-family: var(--sans);
+}
+.demo-tab.active {
+  background: var(--indigo); color: #fff;
+  box-shadow: 0 2px 12px rgba(99,102,241,0.4);
+}
+
+.demo-arena {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden;
+}
+
+.demo-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.demo-topbar-left { display: flex; align-items: center; gap: 12px; }
+.demo-dots2 { display: flex; gap: 5px; }
+.demo-dots2 span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+.demo-label { font-family: var(--mono); font-size: 11px; color: var(--muted2); }
+.demo-live-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; color: var(--emerald);
+  background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 100px; padding: 3px 10px;
+}
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); animation: blink 1.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.demo-content {
+  display: grid; grid-template-columns: 260px 1fr;
+  min-height: 420px;
+}
+
+.demo-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.demo-sidebar-title {
+  font-family: var(--mono); font-size: 10px; color: var(--muted2);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0 8px; margin-bottom: 8px; margin-top: 4px;
+}
+
+.trig-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; width: 100%; text-align: left;
+  background: transparent; color: var(--muted);
+}
+.trig-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border); }
+.trig-btn .trig-icon { font-size: 16px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.trig-btn .trig-label { flex: 1; }
+.trig-btn .trig-arrow { font-size: 10px; opacity: 0.4; }
+
+.tb-success .trig-icon { background: rgba(34,197,94,0.12); }
+.tb-error   .trig-icon { background: rgba(239,68,68,0.12); }
+.tb-warning .trig-icon { background: rgba(245,158,11,0.12); }
+.tb-info    .trig-icon { background: rgba(99,102,241,0.12); }
+.tb-neutral .trig-icon { background: rgba(148,163,184,0.1); }
+.tb-loading .trig-icon { background: rgba(34,211,238,0.1); }
+.tb-action  .trig-icon { background: rgba(99,102,241,0.15); }
+.tb-multi   .trig-icon { background: rgba(251,191,36,0.1); }
+
+.demo-stage {
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto;
+}
+
+.demo-empty {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--muted2); font-size: 13px; gap: 8px; text-align: center;
+}
+.demo-empty-icon { font-size: 32px; opacity: 0.4; }
+
+/* ════════════════════════════════════════════
+   VEX ALERT COMPONENT
+════════════════════════════════════════════ */
+.vex-alert {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 0 12px; align-items: start;
+  padding: 15px 16px; border-radius: var(--r); border: 1px solid;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(20px) saturate(160%);
+  animation: vex-in 0.38s cubic-bezier(0.34,1.45,0.64,1) both;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.vex-alert::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(128deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 45%, transparent 65%);
+  pointer-events: none;
+}
+@keyframes vex-in {
+  from { opacity:0; transform:translateY(-10px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes vex-out {
+  from { opacity:1; max-height:200px; padding:15px 16px; margin-bottom:0; }
+  to   { opacity:0; max-height:0; padding:0; margin-bottom:-10px; transform:scale(0.95); }
+}
+.vex-alert.removing { animation: vex-out 0.28s ease forwards; }
+
+.vex-alert.vex-success { background: rgba(5,25,14,0.88); border-color: rgba(34,197,94,0.28); }
+.vex-alert.vex-error   { background: rgba(25,5,5,0.88);  border-color: rgba(239,68,68,0.28); }
+.vex-alert.vex-warning { background: rgba(25,18,4,0.88); border-color: rgba(245,158,11,0.28); }
+.vex-alert.vex-info    { background: rgba(5,6,25,0.88);  border-color: rgba(99,102,241,0.28); }
+.vex-alert.vex-neutral { background: rgba(12,15,22,0.88);border-color: rgba(148,163,184,0.2); }
+.vex-alert.vex-loading { background: rgba(5,18,25,0.88); border-color: rgba(34,211,238,0.25); }
+
+.vx-icon {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+  grid-row: 1/3; align-self: center;
+}
+.vex-success .vx-icon { background:rgba(34,197,94,0.15); }
+.vex-error   .vx-icon { background:rgba(239,68,68,0.15); }
+.vex-warning .vx-icon { background:rgba(245,158,11,0.15); }
+.vex-info    .vx-icon { background:rgba(99,102,241,0.15); }
+.vex-neutral .vx-icon { background:rgba(148,163,184,0.1); }
+.vex-loading .vx-icon { background:rgba(34,211,238,0.12); }
+
+.vx-body { grid-column: 2; }
+.vx-title { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+.vx-msg   { font-size: 12.5px; opacity: 0.65; line-height: 1.45; font-weight: 300; }
+
+.vx-actions { grid-column: 2; display: flex; gap: 7px; margin-top: 9px; }
+.vx-act-btn {
+  padding: 5px 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.75);
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.vx-act-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+.vx-act-btn.vx-primary { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); color: var(--indigo2); }
+.vx-act-btn.vx-danger  { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.35); color: var(--rose); }
+
+.vx-close {
+  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.35); cursor: pointer; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; grid-row: 1; align-self: start;
+}
+.vx-close:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); }
+
+.vx-progress {
+  position: absolute; bottom: 0; left: 0; height: 2.5px;
+  border-radius: 0 1px 0 0; animation: vxprog linear forwards;
+}
+@keyframes vxprog { from{width:100%} to{width:0} }
+.vex-success .vx-progress { background: linear-gradient(90deg,#22c55e,#4ade80); }
+.vex-error   .vx-progress { background: linear-gradient(90deg,#ef4444,#f87171); }
+.vex-warning .vx-progress { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+.vex-info    .vx-progress { background: linear-gradient(90deg,#6366f1,#818cf8); }
+.vex-neutral .vx-progress { background: linear-gradient(90deg,#64748b,#94a3b8); }
+.vex-loading .vx-progress { background: linear-gradient(90deg,#22d3ee,#67e8f9); }
+
+/* Spinner */
+.vx-spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(34,211,238,0.25); border-top-color: var(--cyan);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ════════════════════════════════════════════
+   MODAL SYSTEM
+════════════════════════════════════════════ */
+.vex-backdrop {
+  position: fixed; inset: 0; z-index: 9500;
+  background: rgba(4,6,14,0.8);
+  backdrop-filter: blur(12px) saturate(150%);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  animation: bd-in 0.22s ease both;
+}
+@keyframes bd-in  { from{opacity:0} to{opacity:1} }
+@keyframes bd-out { from{opacity:1} to{opacity:0} }
+.vex-backdrop.closing { animation: bd-out 0.22s ease forwards; }
+
+.vex-modal {
+  background: rgba(10,14,26,0.95);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 22px; width: 100%; max-width: 480px;
+  box-shadow: 0 32px 100px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.06);
+  backdrop-filter: blur(30px) saturate(180%); overflow: hidden;
+  animation: modal-in 0.38s cubic-bezier(0.34,1.45,0.64,1) both;
+  position: relative;
+}
+.vex-modal::before {
+  content: ''; position: absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+}
+@keyframes modal-in  { from{opacity:0;transform:scale(.88) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes modal-out { from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(.92)} }
+.vex-modal.closing { animation: modal-out 0.25s ease forwards; }
+
+.modal-hdr {
+  padding: 28px 28px 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.modal-icon {
+  width: 52px; height: 52px; border-radius: 15px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.modal-icon.danger  { background: rgba(239,68,68,0.15); }
+.modal-icon.warning { background: rgba(245,158,11,0.15); }
+.modal-icon.info    { background: rgba(99,102,241,0.15); }
+.modal-icon.success { background: rgba(34,197,94,0.15); }
+
+.modal-x {
+  width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.4); cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.modal-x:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); }
+
+.modal-bdy { padding: 0 28px; }
+.modal-title { font-family: var(--serif); font-size: 22px; margin-bottom: 10px; letter-spacing: -0.01em; }
+.modal-desc  { font-size: 14px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+.modal-hi    { color: var(--rose); font-weight: 600; }
+
+.modal-ftr {
+  padding: 24px 28px 28px;
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+.modal-btn { padding: 10px 22px; border-radius: 11px; border: 1px solid; font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.18s; }
+.modal-btn.cancel   { background: transparent; border-color: var(--border2); color: var(--muted); }
+.modal-btn.cancel:hover { background: var(--surface2); color: var(--text); }
+.modal-btn.danger   { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: var(--rose); }
+.modal-btn.danger:hover { background: rgba(239,68,68,0.28); }
+.modal-btn.primary  { background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.45); color: var(--indigo2); }
+.modal-btn.primary:hover { background: rgba(99,102,241,0.3); }
+.modal-btn.success  { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: var(--emerald); }
+.modal-btn.success:hover { background: rgba(34,197,94,0.28); }
+
+/* Form modal */
+.modal-form { padding: 0 28px; display: flex; flex-direction: column; gap: 14px; }
+.form-row2  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grp   { display: flex; flex-direction: column; gap: 6px; }
+.form-lbl   { font-size: 11px; font-weight: 600; color: var(--muted); font-family: var(--mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.form-inp, .form-sel, .form-tex {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 10px 14px;
+  font-family: var(--sans); font-size: 14px; color: var(--text);
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+}
+.form-inp:focus, .form-sel:focus, .form-tex:focus {
+  border-color: rgba(99,102,241,0.5); box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+.form-inp::placeholder, .form-tex::placeholder { color: rgba(221,227,240,0.2); }
+.form-sel { appearance: none; cursor: pointer; }
+.form-tex { resize: vertical; min-height: 80px; }
+
+/* Step flow */
+.modal-steps {
+  display: flex; gap: 0; margin: 0 28px 24px; position: relative;
+}
+.modal-steps::before {
+  content: ''; position: absolute; top: 14px; left: 14px; right: 14px;
+  height: 1px; background: var(--border2);
+}
+.step-dot {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  flex: 1; position: relative; z-index: 1;
+}
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border2); background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  transition: all 0.3s;
+}
+.step-dot.done .step-circle  { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.step-dot.active .step-circle{ background: var(--indigo); border-color: var(--indigo); color: #fff; box-shadow: 0 0 0 4px rgba(99,102,241,0.2); }
+.step-name { font-size: 10px; color: var(--muted2); font-weight: 500; white-space: nowrap; }
+.step-dot.active .step-name { color: var(--indigo2); }
+.step-dot.done   .step-name  { color: var(--emerald); }
+
+/* ════════════════════════════════════════════
+   MODALS SECTION
+════════════════════════════════════════════ */
+.modals-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.modal-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+  cursor: pointer;
+}
+.modal-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-4px); }
+.modal-card:hover .modal-card-preview { opacity: 0.85; }
+
+.modal-card-preview {
+  height: 180px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg3); border-bottom: 1px solid var(--border);
+  transition: opacity 0.2s; padding: 20px; position: relative;
+  overflow: hidden;
+}
+.modal-card-preview::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(99,102,241,0.04) 0%, transparent 60%);
+}
+
+.mini-modal {
+  background: rgba(10,14,26,0.95); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 20px; width: 100%; max-width: 200px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.mini-modal-icon { font-size: 20px; margin-bottom: 10px; }
+.mini-modal-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+.mini-modal-desc  { font-size: 11px; color: var(--muted); line-height: 1.4; margin-bottom: 14px; }
+.mini-modal-btns  { display: flex; gap: 6px; justify-content: flex-end; }
+.mini-btn { padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 600; border: 1px solid; cursor: pointer; }
+.mini-btn.cancel  { background: transparent; border-color: var(--border2); color: var(--muted); }
+.mini-btn.danger  { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: var(--rose); }
+.mini-btn.primary { background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.45); color: var(--indigo2); }
+.mini-btn.ok      { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: var(--emerald); }
+
+.modal-card-info { padding: 20px; }
+.modal-card-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.modal-card-desc  { font-size: 12.5px; color: var(--muted); line-height: 1.5; font-weight: 300; }
+.modal-card-tag   {
+  display: inline-block; margin-top: 10px; padding: 3px 10px;
+  border-radius: 100px; font-family: var(--mono); font-size: 10px;
+  background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); color: var(--indigo2);
+}
+
+/* ════════════════════════════════════════════
+   EXCLUSIVES SECTION
+════════════════════════════════════════════ */
+.exclusives-section { background: var(--bg2); }
+
+.excl-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+
+.excl-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.excl-card:hover { border-color: rgba(99,102,241,0.25); transform: translateY(-3px); }
+
+.excl-card-top { padding: 32px 28px 24px; }
+.excl-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; color: var(--cyan);
+  background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.2);
+  border-radius: 100px; padding: 4px 12px; margin-bottom: 16px; letter-spacing: 0.08em;
+}
+.excl-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.01em; }
+.excl-desc  { font-size: 13.5px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+.excl-visual { padding: 0 28px 28px; }
+
+/* Step flow visual */
+.flow-demo {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; position: relative;
+}
+.flow-steps-bar { display: flex; align-items: center; gap: 0; margin-bottom: 16px; position: relative; }
+.flow-steps-bar::before {
+  content: ''; position: absolute; top:12px; left:12px; right:12px;
+  height: 1px; background: var(--border2); z-index: 0;
+}
+.fs-dot {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; z-index: 1;
+}
+.fs-circle {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border2);
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--muted);
+}
+.fs-dot.done   .fs-circle { background: var(--indigo); border-color: var(--indigo); color:#fff; }
+.fs-dot.active .fs-circle { background: var(--indigo); border-color: var(--indigo); color:#fff; box-shadow: 0 0 0 4px rgba(99,102,241,0.2); }
+.fs-name { font-size: 9px; color: var(--muted2); white-space: nowrap; }
+.fs-dot.active .fs-name { color: var(--indigo2); }
+.fs-dot.done   .fs-name  { color: var(--emerald); }
+
+.flow-content { display: flex; flex-direction: column; gap: 8px; }
+.flow-inp {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: var(--text); font-family: var(--sans);
+}
+.flow-inp::placeholder { color: rgba(221,227,240,0.2); }
+.flow-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.flow-btn {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: var(--sans);
+}
+.flow-btn.back { background: transparent; border-color: var(--border2); color: var(--muted); }
+.flow-btn.next { background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.45); color: var(--indigo2); }
+.flow-btn.next:hover { background: rgba(99,102,241,0.3); }
+
+/* Drawer visual */
+.drawer-demo {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; display: flex; height: 180px;
+}
+.drawer-main { flex: 1; padding: 16px; display: flex; align-items: center; justify-content: center; }
+.drawer-main-content { text-align: center; }
+.drawer-main-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.drawer-main-sub { font-size: 11px; color: var(--muted); }
+.drawer-panel {
+  width: 140px; border-left: 1px solid var(--border);
+  background: rgba(255,255,255,0.02); padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.drawer-panel-title { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.drawer-filter { display: flex; flex-direction: column; gap: 5px; }
+.df-label { font-size: 10px; color: var(--muted2); }
+.df-inp {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 8px; font-size: 11px; color: var(--text); font-family: var(--sans);
+  width: 100%;
+}
+.drawer-apply {
+  padding: 6px; border-radius: 7px; width: 100%; text-align: center;
+  background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.4);
+  color: var(--indigo2); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+
+/* History panel visual */
+.history-demo {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+}
+.history-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.history-hdr-title { font-size: 12px; font-weight: 700; }
+.history-badge {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--indigo); color: #fff; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.history-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.history-item:last-child { border-bottom: none; }
+.hi-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.hi-body { flex: 1; }
+.hi-title { font-size: 12px; font-weight: 600; }
+.hi-time  { font-size: 10px; color: var(--muted2); margin-top: 1px; }
+.hi-unread { width: 6px; height: 6px; border-radius: 50%; background: var(--indigo); flex-shrink: 0; }
+
+/* ════════════════════════════════════════════
+   CODE SECTION
+════════════════════════════════════════════ */
+.code-section { background: var(--bg); }
+
+.code-showcase {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  background: var(--border); border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.code-panel {
+  background: var(--bg2); padding: 0;
+  display: none;
+}
+.code-panel.active { display: block; }
+
+.code-panel-left {
+  background: var(--bg3); padding: 32px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.code-panel-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.01em; }
+.code-panel-desc  { font-size: 14px; color: var(--muted); line-height: 1.65; font-weight: 300; margin-bottom: 24px; }
+
+.code-feature-list { display: flex; flex-direction: column; gap: 10px; }
+.code-feature {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: var(--muted);
+}
+.code-feature-icon {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; margin-top: 1px;
+}
+
+.code-file {
+  background: var(--bg2);
+}
+.code-file-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.file-dots { display: flex; gap: 5px; }
+.file-dots span { width: 9px; height: 9px; border-radius: 50%; }
+.file-dots span:nth-child(1) { background: rgba(239,68,68,0.5); }
+.file-dots span:nth-child(2) { background: rgba(245,158,11,0.5); }
+.file-dots span:nth-child(3) { background: rgba(34,197,94,0.5); }
+.file-name { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.file-copy {
+  font-family: var(--mono); font-size: 10px; padding: 3px 9px;
+  border-radius: 6px; border: 1px solid var(--border2);
+  background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.file-copy:hover { background: var(--surface2); color: var(--text); }
+
+pre.code-pre {
+  padding: 24px; font-family: var(--mono); font-size: 12.5px;
+  line-height: 1.9; overflow-x: auto; color: var(--text);
+}
+.kw  { color: #c792ea; }
+.fn  { color: #82aaff; }
+.str { color: #c3e88d; }
+.cm  { color: rgba(221,227,240,0.25); }
+.num { color: #f78c6c; }
+.key { color: #89ddff; }
+.op  { color: var(--cyan); }
+
+/* Code tabs */
+.code-tabs {
+  display: flex; gap: 1px;
+  background: var(--border); border-radius: 14px 14px 0 0; overflow: hidden;
+}
+.code-tab {
+  padding: 12px 24px; font-size: 13px; font-weight: 500;
+  background: var(--bg3); color: var(--muted);
+  cursor: pointer; transition: all 0.18s; border: none; font-family: var(--sans);
+}
+.code-tab.active { background: var(--bg2); color: var(--text); }
+.code-tab:hover:not(.active) { background: rgba(255,255,255,0.04); color: var(--text); }
+
+/* ════════════════════════════════════════════
+   THEMES SECTION
+════════════════════════════════════════════ */
+.themes-section { background: var(--bg2); }
+
+.themes-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  margin-bottom: 40px;
+}
+
+.theme-card {
+  border-radius: 16px; overflow: hidden; border: 2px solid transparent;
+  cursor: pointer; transition: all 0.25s;
+}
+.theme-card:hover, .theme-card.selected { border-color: var(--indigo); }
+.theme-card.selected { box-shadow: 0 0 0 1px var(--indigo), 0 8px 30px rgba(99,102,241,0.2); }
+
+.theme-preview {
+  height: 120px; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.theme-mini-alert {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px; border: 1px solid;
+  font-size: 11px;
+}
+.theme-card-label {
+  padding: 10px 14px; font-size: 12px; font-weight: 600;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Glass theme */
+.theme-glass { background: #080c14; }
+.theme-glass .theme-mini-alert.s { background: rgba(5,25,14,0.88); border-color: rgba(34,197,94,0.3); color: #4ade80; }
+.theme-glass .theme-mini-alert.e { background: rgba(25,5,5,0.88);  border-color: rgba(239,68,68,0.3);  color: #f87171; }
+.theme-glass .theme-card-label   { background: #0d1119; color: #dde3f0; }
+
+/* Flat theme */
+.theme-flat { background: #f8fafc; }
+.theme-flat .theme-mini-alert.s { background: #dcfce7; border-color: #86efac; color: #166534; }
+.theme-flat .theme-mini-alert.e { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.theme-flat .theme-card-label   { background: #f1f5f9; color: #0f172a; }
+
+/* Neon theme */
+.theme-neon { background: #020408; }
+.theme-neon .theme-mini-alert.s { background: rgba(0,30,10,0.9); border-color: rgba(0,255,127,0.6); color: #00ff7f; text-shadow: 0 0 8px #00ff7f; }
+.theme-neon .theme-mini-alert.e { background: rgba(30,0,0,0.9);  border-color: rgba(255,50,50,0.6);  color: #ff3232; text-shadow: 0 0 8px #ff3232; }
+.theme-neon .theme-card-label   { background: #050a12; color: #00ff7f; }
+
+/* Minimal theme */
+.theme-minimal { background: #ffffff; }
+.theme-minimal .theme-mini-alert.s { background: transparent; border-color: #d1fae5; color: #065f46; border-left: 3px solid #10b981; border-top: none; border-right: none; border-bottom: none; border-radius: 0; }
+.theme-minimal .theme-mini-alert.e { background: transparent; border-color: transparent; color: #991b1b; border-left: 3px solid #ef4444; border-top: none; border-right: none; border-bottom: none; border-radius: 0; }
+.theme-minimal .theme-card-label   { background: #f9fafb; color: #111827; }
+
+/* Pastel theme */
+.theme-pastel { background: #fdf4ff; }
+.theme-pastel .theme-mini-alert.s { background: #f0fdf4; border-color: #bbf7d0; color: #166534; border-radius: 20px; }
+.theme-pastel .theme-mini-alert.e { background: #fff1f2; border-color: #fecdd3; color: #9f1239; border-radius: 20px; }
+.theme-pastel .theme-card-label   { background: #f5e6ff; color: #6b21a8; }
+
+/* Outline theme */
+.theme-outline { background: #09090b; }
+.theme-outline .theme-mini-alert.s { background: transparent; border-color: rgba(34,197,94,0.7); color: #4ade80; border-width: 1.5px; }
+.theme-outline .theme-mini-alert.e { background: transparent; border-color: rgba(239,68,68,0.7);  color: #f87171; border-width: 1.5px; }
+.theme-outline .theme-card-label   { background: #111113; color: #a1a1aa; }
+
+/* ════════════════════════════════════════════
+   COMPARISON TABLE
+════════════════════════════════════════════ */
+.comparison-section { background: var(--bg); }
+
+.compare-table {
+  width: 100%; border-collapse: collapse; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  padding: 16px 20px; text-align: left;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+}
+.compare-table th:first-child { background: var(--bg3); color: var(--muted); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+.compare-table th.vex  { background: rgba(99,102,241,0.12); color: var(--indigo2); text-align: center; font-size: 14px; }
+.compare-table th.them { background: var(--bg2); color: var(--muted); text-align: center; }
+.compare-table td { padding: 13px 20px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.compare-table td:first-child { color: var(--muted); font-weight: 400; }
+.compare-table td:not(:first-child) { text-align: center; }
+.compare-table tr:hover td { background: rgba(255,255,255,0.015); }
+.compare-table .vex-col { background: rgba(99,102,241,0.04); }
+.compare-table .yes { color: var(--emerald); font-size: 18px; }
+.compare-table .no  { color: rgba(255,255,255,0.15); font-size: 18px; }
+.compare-table .partial { color: var(--amber); font-size: 13px; }
+
+/* ════════════════════════════════════════════
+   INSTALL SECTION
+════════════════════════════════════════════ */
+.install-section { background: var(--bg2); }
+
+.install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+
+.install-code-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+}
+.install-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+}
+.install-topbar .file-dots span:nth-child(1) { background: rgba(239,68,68,0.4); }
+.install-topbar .file-dots span:nth-child(2) { background: rgba(245,158,11,0.4); }
+.install-topbar .file-dots span:nth-child(3) { background: rgba(34,197,94,0.4); }
+
+.install-pre {
+  padding: 20px; font-family: var(--mono); font-size: 13px;
+  line-height: 1.8; color: var(--text);
+}
+
+.install-right { display: flex; flex-direction: column; gap: 24px; }
+.install-step { display: flex; gap: 16px; }
+.install-step-num {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25);
+  color: var(--indigo2); font-family: var(--mono); font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.install-step-content {}
+.install-step-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.install-step-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+.install-step-code  {
+  margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+  background: var(--bg3); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 12px; color: var(--emerald);
+  display: block;
+}
+
+/* ════════════════════════════════════════════
+   FEATURES GRID
+════════════════════════════════════════════ */
+.features-section { background: var(--bg); }
+
+.features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.feat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.feat-card:hover { border-color: rgba(99,102,241,0.25); transform: translateY(-3px); }
+.feat-icon { font-size: 26px; margin-bottom: 14px; }
+.feat-title { font-size: 14px; font-weight: 700; margin-bottom: 7px; letter-spacing: -0.01em; }
+.feat-desc  { font-size: 12.5px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+/* ════════════════════════════════════════════
+   CTA
+════════════════════════════════════════════ */
+.cta-section {
+  padding: 120px 0; text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 50%, rgba(99,102,241,0.1) 0%, transparent 65%);
+}
+.cta-inner { position: relative; }
+.cta-title {
+  font-family: var(--serif); font-size: clamp(40px, 5vw, 68px);
+  line-height: 1.0; letter-spacing: -0.025em; margin-bottom: 20px;
+}
+.cta-title em { font-style: italic; color: var(--indigo2); }
+.cta-desc { font-size: 17px; color: var(--muted); margin-bottom: 40px; font-weight: 300; }
+
+/* ════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+}
+.footer-inner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.footer-logo { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--muted); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: var(--muted2); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+.footer-credit { font-size: 12px; color: var(--muted2); }
+
+/* ════════════════════════════════════════════
+   FIXED ALERT CONTAINERS
+════════════════════════════════════════════ */
+#vex-fixed-top, #vex-fixed-bottom {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  z-index: 9000; display: flex; flex-direction: column; align-items: center;
+  gap: 10px; width: 100%; max-width: 560px; padding: 16px; pointer-events: none;
+}
+#vex-fixed-top    { top: 64px; }
+#vex-fixed-bottom { bottom: 0; flex-direction: column-reverse; }
+#vex-fixed-top .vex-alert, #vex-fixed-bottom .vex-alert { pointer-events: all; width: 100%; }
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .hero-inner    { grid-template-columns: 1fr; gap: 48px; }
+  .hero-visual   { display: none; }
+  .demo-content  { grid-template-columns: 1fr; }
+  .demo-sidebar  { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; padding: 16px; }
+  .modals-grid   { grid-template-columns: 1fr 1fr; }
+  .excl-grid     { grid-template-columns: 1fr; }
+  .code-showcase { grid-template-columns: 1fr; }
+  .themes-grid   { grid-template-columns: 1fr 1fr; }
+  .install-grid  { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  nav .nav-links { display: none; }
+}
+
+@media (max-width: 580px) {
+  .container { padding: 0 20px; }
+  .modals-grid { grid-template-columns: 1fr; }
+  .themes-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- Fixed Alert Containers -->
+<div id="vex-fixed-top"></div>
+<div id="vex-fixed-bottom"></div>
+
+<!-- ══ NAV ══════════════════════════════ -->
+<nav>
+  <div class="nav-logo">VexUI</div>
+  <div class="nav-links">
+    <a href="guide/getting-started.html">Documentação</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#modals">Modals</a>
+    <a href="#exclusives">Exclusivos</a>
+    <a href="#themes">Temas</a>
+    <a href="#install">Instalação</a>
+    <a href="#install" class="nav-cta">npm install vexui →</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot">✦</span>
+        SISTEMA COMPLETO · ZERO DEPENDÊNCIAS
+      </div>
+      <h1 class="hero-title">
+        Feedback visual<br>que <em>impressiona</em>
+      </h1>
+      <p class="hero-desc">
+        VexUI é a única biblioteca que unifica Alerts, Modals, Drawers, Step Flows e Inline Prompts em uma API simples. Glassmorphism nativo, Promise-based e framework-agnostic.
+      </p>
+      <div class="hero-actions">
+        <a href="#install" class="btn-primary">Começar agora →</a>
+        <a href="#alerts" class="btn-ghost">Ver demos ↓</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">0</span>
+          <span class="stat-label">Dependências</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">~8kb</span>
+          <span class="stat-label">Gzip</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">6+</span>
+          <span class="stat-label">Tipos de Modal</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">6</span>
+          <span class="stat-label">Temas prontos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="mockup-window">
+        <div class="mockup-topbar">
+          <div class="mock-dots"><span></span><span></span><span></span></div>
+          <div class="mock-url">vexui.dev/demo</div>
+        </div>
+        <div class="mockup-body">
+          <div class="preview-alert pa-success">
+            <div class="pa-icon">✓</div>
+            <div class="pa-body">
+              <div class="pa-title">Deploy finalizado</div>
+              <div class="pa-msg">v2.4.1 publicada em produção com sucesso</div>
+            </div>
+            <div class="pa-prog"></div>
+          </div>
+          <div class="preview-alert pa-error">
+            <div class="pa-icon">✕</div>
+            <div class="pa-body">
+              <div class="pa-title">Falha na conexão</div>
+              <div class="pa-msg">Não foi possível conectar ao servidor</div>
+            </div>
+            <div class="pa-prog"></div>
+          </div>
+          <div class="preview-alert pa-warning">
+            <div class="pa-icon">⚠</div>
+            <div class="pa-body">
+              <div class="pa-title">Arquivo muito grande</div>
+              <div class="pa-msg">48 MB detectado — deseja compactar antes?</div>
+            </div>
+            <div class="pa-prog"></div>
+          </div>
+          <div class="preview-alert pa-info">
+            <div class="pa-icon">ℹ</div>
+            <div class="pa-body">
+              <div class="pa-title">Atualização disponível</div>
+              <div class="pa-msg">VexUI v2.0 lançada. Veja as novidades.</div>
+            </div>
+            <div class="pa-prog"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRUST BAR ════════════════════════ -->
+<div class="trust-bar">
+  <div class="container">
+    <div class="trust-inner">
+      <span class="trust-label">Compatível com</span>
+      <div class="trust-tech"><span class="trust-tech-icon">⚛</span> React 18+</div>
+      <div class="trust-tech"><span class="trust-tech-icon">💚</span> Vue 3</div>
+      <div class="trust-tech"><span class="trust-tech-icon">🔴</span> Svelte</div>
+      <div class="trust-tech"><span class="trust-tech-icon">🟡</span> Vanilla JS</div>
+      <div class="trust-tech"><span class="trust-tech-icon">🌐</span> CDN / Script</div>
+      <div class="trust-tech"><span class="trust-tech-icon">🔷</span> TypeScript</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ALERTS SECTION ═══════════════════ -->
+<section class="alerts-section" id="alerts">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">✦ Alerts</div>
+      <h2 class="section-title">Banners visuais <em>ricos</em></h2>
+      <p class="section-desc">Não são toasts. São banners com identidade — inline no DOM ou fixos na viewport, com glassmorphism, barra de progresso e suporte a ações.</p>
+    </div>
+
+    <div class="demo-arena">
+      <div class="demo-topbar">
+        <div class="demo-topbar-left">
+          <div class="demo-dots2"><span></span><span></span><span></span></div>
+          <span class="demo-label">playground interativo</span>
+        </div>
+        <div class="demo-live-badge"><span class="live-dot"></span> live demo</div>
+      </div>
+
+      <div class="demo-content">
+        <!-- Sidebar -->
+        <div class="demo-sidebar">
+          <div class="demo-sidebar-title">Tipos de alert</div>
+
+          <button class="trig-btn tb-success" onclick="demoAlert('success','Salvo com sucesso!','Todas as alterações foram persistidas no banco.')">
+            <span class="trig-icon">✓</span>
+            <span class="trig-label">Success</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-error" onclick="demoAlert('error','Falha na requisição','Não foi possível conectar ao servidor. Código: 500')">
+            <span class="trig-icon">✕</span>
+            <span class="trig-label">Error</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-warning" onclick="demoAlert('warning','Sessão expirando','Você será desconectado em 5 minutos.')">
+            <span class="trig-icon">⚠</span>
+            <span class="trig-label">Warning</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-info" onclick="demoAlert('info','Atualização disponível','VexUI v2.0 foi lançada com novos recursos.')">
+            <span class="trig-icon">ℹ</span>
+            <span class="trig-label">Info</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-neutral" onclick="demoAlert('neutral','Rascunho salvo','Seu texto foi salvo automaticamente.')">
+            <span class="trig-icon">·</span>
+            <span class="trig-label">Neutral</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-loading" onclick="demoLoading()">
+            <span class="trig-icon">⟳</span>
+            <span class="trig-label">Loading → Success</span>
+            <span class="trig-arrow">→</span>
+          </button>
+
+          <div class="demo-sidebar-title" style="margin-top:8px">Com ações</div>
+
+          <button class="trig-btn tb-action" onclick="demoWithActions()">
+            <span class="trig-icon">⚡</span>
+            <span class="trig-label">Botões de ação</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-multi" onclick="demoMultiple()">
+            <span class="trig-icon">⊞</span>
+            <span class="trig-label">Múltiplos (fila)</span>
+            <span class="trig-arrow">→</span>
+          </button>
+
+          <div class="demo-sidebar-title" style="margin-top:8px">Fixed (viewport)</div>
+          <button class="trig-btn tb-success" onclick="demoFixed('top','success','Deploy OK','v3.1.0 publicada.')">
+            <span class="trig-icon">↑</span>
+            <span class="trig-label">Fixed Top</span>
+            <span class="trig-arrow">→</span>
+          </button>
+          <button class="trig-btn tb-info" onclick="demoFixed('bottom','info','2 mensagens','Você tem notificações.')">
+            <span class="trig-icon">↓</span>
+            <span class="trig-label">Fixed Bottom</span>
+            <span class="trig-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Stage -->
+        <div class="demo-stage" id="alert-stage">
+          <div class="demo-empty" id="alert-empty">
+            <div class="demo-empty-icon">🎯</div>
+            <div>Clique em qualquer tipo ao lado<br>para ver o alert ao vivo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MODALS SECTION ═══════════════════ -->
+<section id="modals" style="background:var(--bg2); padding:100px 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">✦ Modals</div>
+      <h2 class="section-title">Promise-based, <em>async/await</em></h2>
+      <p class="section-desc">Esqueça callbacks. Todos os modals retornam Promises. Chame, aguarde, use o resultado — tão simples quanto uma função.</p>
+    </div>
+
+    <div class="modals-grid">
+
+      <!-- Confirmação -->
+      <div class="modal-card" onclick="openDeleteModal()">
+        <div class="modal-card-preview">
+          <div class="mini-modal">
+            <div class="mini-modal-icon">🗑</div>
+            <div class="mini-modal-title">Excluir projeto?</div>
+            <div class="mini-modal-desc">Esta ação não pode ser desfeita.</div>
+            <div class="mini-modal-btns">
+              <button class="mini-btn cancel">Cancelar</button>
+              <button class="mini-btn danger">Excluir</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Confirmação</div>
+          <div class="modal-card-desc">Para ações destrutivas. Retorna <code style="font-family:var(--mono);font-size:11px;color:var(--indigo2)">Promise&lt;boolean&gt;</code>.</div>
+          <div class="modal-card-tag">await vex.modal.confirm()</div>
+        </div>
+      </div>
+
+      <!-- Aviso -->
+      <div class="modal-card" onclick="openInfoModal()">
+        <div class="modal-card-preview">
+          <div class="mini-modal">
+            <div class="mini-modal-icon">ℹ</div>
+            <div class="mini-modal-title">Nova política</div>
+            <div class="mini-modal-desc">Atualizamos os termos em Jan/2025. Ao continuar, você concorda.</div>
+            <div class="mini-modal-btns">
+              <button class="mini-btn ok">Entendido</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Aviso / Informação</div>
+          <div class="modal-card-desc">Para alertas institucionais, políticas e avisos gerais.</div>
+          <div class="modal-card-tag">await vex.modal.alert()</div>
+        </div>
+      </div>
+
+      <!-- Formulário -->
+      <div class="modal-card" onclick="openFormModal()">
+        <div class="modal-card-preview">
+          <div class="mini-modal" style="max-width:220px">
+            <div class="mini-modal-title" style="margin-bottom:10px">Convidar membro</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+              <div style="height:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:5px"></div>
+              <div style="height:22px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:5px"></div>
+            </div>
+            <div class="mini-modal-btns">
+              <button class="mini-btn cancel">Cancelar</button>
+              <button class="mini-btn primary">Convidar</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Formulário</div>
+          <div class="modal-card-desc">Campos dinâmicos, validação nativa. Retorna <code style="font-family:var(--mono);font-size:11px;color:var(--indigo2)">Promise&lt;object&gt;</code>.</div>
+          <div class="modal-card-tag">await vex.modal.form()</div>
+        </div>
+      </div>
+
+      <!-- Prompt -->
+      <div class="modal-card" onclick="openPromptModal()">
+        <div class="modal-card-preview">
+          <div class="mini-modal">
+            <div class="mini-modal-title">Renomear arquivo</div>
+            <div style="height:26px;background:rgba(255,255,255,0.06);border:1px solid rgba(99,102,241,0.4);border-radius:6px;margin-bottom:10px;display:flex;align-items:center;padding:0 8px">
+              <span style="font-size:10px;color:var(--muted)">relatorio-final.pdf</span>
+            </div>
+            <div class="mini-modal-btns">
+              <button class="mini-btn cancel">Cancelar</button>
+              <button class="mini-btn primary">Renomear</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Prompt</div>
+          <div class="modal-card-desc">Substitui o <code style="font-family:var(--mono);font-size:11px;color:var(--rose)">window.prompt()</code> com elegância.</div>
+          <div class="modal-card-tag">await vex.modal.prompt()</div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="modal-card" onclick="openImageModal()">
+        <div class="modal-card-preview" style="padding:0;overflow:hidden">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#0d1b2a,#1a2a4a);display:flex;align-items:flex-end;padding:16px;position:relative">
+            <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1614854262318-831574f15f1f?w=400&q=60') center/cover;opacity:0.5"></div>
+            <div style="position:relative;z-index:1">
+              <div style="font-size:12px;font-weight:700;color:#fff">Montanhas dos Alpes</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.6)">PNG · 4K · 3.8 MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Preview de mídia</div>
+          <div class="modal-card-desc">Imagens, vídeos com galeria e zoom. Metadados e ações.</div>
+          <div class="modal-card-tag">vex.modal.preview()</div>
+        </div>
+      </div>
+
+      <!-- Custom -->
+      <div class="modal-card" onclick="openCustomModal()">
+        <div class="modal-card-preview">
+          <div class="mini-modal" style="max-width:220px">
+            <div class="mini-modal-title" style="margin-bottom:10px">✦ Custom Modal</div>
+            <div style="height:50px;background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(34,211,238,0.05));border:1px dashed rgba(99,102,241,0.3);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:10px">
+              <span style="font-size:10px;color:var(--indigo2)">HTML / DOM livre</span>
+            </div>
+            <div class="mini-modal-btns">
+              <button class="mini-btn primary">Ok</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-card-info">
+          <div class="modal-card-title">Customizado</div>
+          <div class="modal-card-desc">Conteúdo HTML ou elemento DOM completamente livre.</div>
+          <div class="modal-card-tag">vex.modal.custom()</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ EXCLUSIVES ════════════════════════ -->
+<section class="exclusives-section" id="exclusives">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag" style="color:var(--cyan);background:rgba(34,211,238,0.07);border-color:rgba(34,211,238,0.2)">★ Exclusivo VexUI</div>
+      <h2 class="section-title">O que <em>nenhuma outra</em><br>biblioteca tem</h2>
+      <p class="section-desc">Funcionalidades que inexistem no mercado. É o que transforma a VexUI de "mais uma lib" em uma ferramenta essencial.</p>
+    </div>
+
+    <div class="excl-grid">
+
+      <!-- Step Flow -->
+      <div class="excl-card">
+        <div class="excl-card-top">
+          <div class="excl-pill">★ EXCLUSIVO</div>
+          <div class="excl-title">Step Flow — Wizard multi-etapa</div>
+          <div class="excl-desc">Fluxo guiado de múltiplas etapas dentro de um único modal. Validação por passo, etapas condicionais, dados acumulados. Retorna tudo via <code style="font-family:var(--mono);color:var(--cyan);font-size:12px">await</code>.</div>
+        </div>
+        <div class="excl-visual">
+          <div class="flow-demo" id="flow-demo">
+            <div class="flow-steps-bar">
+              <div class="fs-dot done"   id="fs1"><div class="fs-circle">✓</div><div class="fs-name">Dados</div></div>
+              <div class="fs-dot active" id="fs2"><div class="fs-circle">2</div><div class="fs-name">Plano</div></div>
+              <div class="fs-dot"        id="fs3"><div class="fs-circle">3</div><div class="fs-name">Confirmar</div></div>
+            </div>
+            <div class="flow-content" id="flow-content">
+              <div style="font-size:13px;font-weight:600;margin-bottom:8px">Escolha seu plano</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(99,102,241,0.4);border-radius:8px;cursor:pointer;background:rgba(99,102,241,0.08)">
+                  <input type="radio" name="plan" checked style="accent-color:var(--indigo)">
+                  <span style="font-size:13px">Starter (grátis)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;cursor:pointer">
+                  <input type="radio" name="plan" style="accent-color:var(--indigo)">
+                  <span style="font-size:13px">Pro — R$49/mês</span>
+                </label>
+              </div>
+            </div>
+            <div class="flow-btns">
+              <button class="flow-btn back">← Voltar</button>
+              <button class="flow-btn next" onclick="flowNext()">Próximo →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer -->
+      <div class="excl-card">
+        <div class="excl-card-top">
+          <div class="excl-pill">★ EXCLUSIVO</div>
+          <div class="excl-title">Drawer — Painel lateral</div>
+          <div class="excl-desc">Painel deslizante que emerge da lateral sem bloquear a página. Ideal para filtros, formulários longos e configurações. Suporta right, left, top e bottom.</div>
+        </div>
+        <div class="excl-visual">
+          <div class="drawer-demo">
+            <div class="drawer-main">
+              <div class="drawer-main-content">
+                <div class="drawer-main-title">Conteúdo principal</div>
+                <div class="drawer-main-sub" style="color:var(--muted);font-size:12px;margin-top:4px">Página normal, sem bloqueio</div>
+                <button class="flow-btn next" style="margin-top:12px;font-size:12px" onclick="openDrawerModal()">Abrir filtros →</button>
+              </div>
+            </div>
+            <div class="drawer-panel">
+              <div class="drawer-panel-title">Filtros</div>
+              <div class="drawer-filter">
+                <div class="df-label">Categoria</div>
+                <input class="df-inp" value="Design" readonly>
+              </div>
+              <div class="drawer-filter">
+                <div class="df-label">Período</div>
+                <input class="df-inp" value="Jan – Jun" readonly>
+              </div>
+              <button class="drawer-apply">Aplicar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Prompt -->
+      <div class="excl-card">
+        <div class="excl-card-top">
+          <div class="excl-pill">★ EXCLUSIVO</div>
+          <div class="excl-title">Inline Prompt — Edição no DOM</div>
+          <div class="excl-desc">Substitui qualquer elemento por um input diretamente no DOM, sem modal. Perfeito para edição inline de títulos, nomes e valores. Clique no título abaixo.</div>
+        </div>
+        <div class="excl-visual">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+            <div style="font-size:11px;color:var(--muted2);font-family:var(--mono);margin-bottom:8px;letter-spacing:0.08em">NOME DO PROJETO</div>
+            <div id="inline-title" onclick="startInlineEdit()" style="font-size:20px;font-weight:700;cursor:text;padding:6px 10px;border-radius:8px;border:1px dashed rgba(99,102,241,0.3);transition:all 0.2s;display:inline-block" title="Clique para editar">Dashboard Analytics ✎</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:8px;font-weight:300">Clique no título para editar inline</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="excl-card">
+        <div class="excl-card-top">
+          <div class="excl-pill">★ EXCLUSIVO</div>
+          <div class="excl-title">Histórico de Notificações</div>
+          <div class="excl-desc">Registro interno de todos os alerts. Abra como painel de "sino de notificações" ancorado a qualquer elemento. Ideal para sistemas com muitos eventos.</div>
+        </div>
+        <div class="excl-visual">
+          <div class="history-demo">
+            <div class="history-hdr">
+              <div class="history-hdr-title">Notificações</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:11px;color:var(--muted2)">3 não lidas</span>
+                <div class="history-badge">3</div>
+              </div>
+            </div>
+            <div class="history-item">
+              <div class="hi-dot" style="background:var(--c-success)"></div>
+              <div class="hi-body">
+                <div class="hi-title">Deploy finalizado</div>
+                <div class="hi-time">agora mesmo</div>
+              </div>
+              <div class="hi-unread"></div>
+            </div>
+            <div class="history-item">
+              <div class="hi-dot" style="background:var(--c-error)"></div>
+              <div class="hi-body">
+                <div class="hi-title">Falha na sincronização</div>
+                <div class="hi-time">há 5 minutos</div>
+              </div>
+              <div class="hi-unread"></div>
+            </div>
+            <div class="history-item">
+              <div class="hi-dot" style="background:var(--c-warning)"></div>
+              <div class="hi-body">
+                <div class="hi-title">Armazenamento em 90%</div>
+                <div class="hi-time">há 12 minutos</div>
+              </div>
+              <div class="hi-unread"></div>
+            </div>
+            <div class="history-item">
+              <div class="hi-dot" style="background:var(--c-neutral)"></div>
+              <div class="hi-body">
+                <div class="hi-title">Rascunho salvo</div>
+                <div class="hi-time">há 1 hora</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CODE SECTION ══════════════════════ -->
+<section class="code-section" id="api">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">{ } API</div>
+      <h2 class="section-title">API que <em>encanta</em></h2>
+      <p class="section-desc">Legível, previsível e consistente. Uma linha para o caso simples, configuração total quando precisar.</p>
+    </div>
+
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="switchCode(0, this)">Alerts</button>
+      <button class="code-tab" onclick="switchCode(1, this)">Modals</button>
+      <button class="code-tab" onclick="switchCode(2, this)">Step Flow</button>
+      <button class="code-tab" onclick="switchCode(3, this)">React</button>
+      <button class="code-tab" onclick="switchCode(4, this)">Vue 3</button>
+    </div>
+
+    <div style="background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px;overflow:hidden">
+      <div class="code-file-bar">
+        <div class="file-dots"><span></span><span></span><span></span></div>
+        <span class="file-name" id="code-filename">alerts.js</span>
+        <button class="file-copy" onclick="copyCode(this)">copy</button>
+      </div>
+      <div id="code-panel-0" class="code-panel active">
+        <pre class="code-pre"><span class="kw">import</span> vex <span class="kw">from</span> <span class="str">'vexui'</span>
+
+<span class="cm">// ── Uso básico ─────────────────────────────────</span>
+vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="str">'Arquivo salvo com sucesso!'</span>)
+vex.<span class="fn">alert</span>.<span class="fn">error</span>(<span class="str">'Falha ao conectar'</span>, { duration: <span class="num">8000</span> })
+vex.<span class="fn">alert</span>.<span class="fn">warning</span>(<span class="str">'Sessão expirando'</span>, { title: <span class="str">'Atenção'</span> })
+
+<span class="cm">// ── Inline — renderizado no DOM ─────────────────</span>
+vex.<span class="fn">alert</span>.<span class="fn">inline</span>(<span class="str">'#meu-form'</span>, {
+  <span class="key">type</span>: <span class="str">'error'</span>,
+  <span class="key">title</span>: <span class="str">'Campos inválidos'</span>,
+  <span class="key">message</span>: <span class="str">'Preencha os campos obrigatórios.'</span>,
+})
+
+<span class="cm">// ── Com ações ───────────────────────────────────</span>
+vex.<span class="fn">alert</span>.<span class="fn">warning</span>(<span class="str">'Alterações não salvas'</span>, {
+  <span class="key">duration</span>: <span class="num">0</span>,
+  <span class="key">actions</span>: [
+    { <span class="key">label</span>: <span class="str">'Salvar'</span>, <span class="key">variant</span>: <span class="str">'primary'</span>, <span class="key">onClick</span>: (close) => { <span class="fn">save</span>(); <span class="fn">close</span>() } },
+    { <span class="key">label</span>: <span class="str">'Descartar'</span>, <span class="key">variant</span>: <span class="str">'danger'</span>, <span class="key">onClick</span>: (close) => <span class="fn">close</span>() },
+  ]
+})
+
+<span class="cm">// ── Loading atualizável ─────────────────────────</span>
+<span class="kw">const</span> id = vex.<span class="fn">alert</span>.<span class="fn">loading</span>(<span class="str">'Enviando arquivo...'</span>)
+<span class="kw">await</span> <span class="fn">uploadFile</span>()
+vex.<span class="fn">update</span>(id, { <span class="key">type</span>: <span class="str">'success'</span>, <span class="key">message</span>: <span class="str">'Upload concluído!'</span> })</pre>
+      </div>
+      <div id="code-panel-1" class="code-panel">
+        <pre class="code-pre"><span class="kw">import</span> vex <span class="kw">from</span> <span class="str">'vexui'</span>
+
+<span class="cm">// ── Confirmação (retorna boolean) ───────────────</span>
+<span class="kw">const</span> ok = <span class="kw">await</span> vex.<span class="fn">modal</span>.<span class="fn">confirm</span>({
+  <span class="key">type</span>: <span class="str">'danger'</span>,
+  <span class="key">title</span>: <span class="str">'Excluir projeto?'</span>,
+  <span class="key">message</span>: <span class="str">'Esta ação não pode ser desfeita.'</span>,
+  <span class="key">confirmLabel</span>: <span class="str">'Sim, excluir'</span>,
+  <span class="key">confirmDelay</span>: <span class="num">3000</span>, <span class="cm">// botão bloqueado 3s por segurança</span>
+})
+<span class="kw">if</span> (ok) <span class="kw">await</span> <span class="fn">deleteProject</span>(id)
+
+<span class="cm">// ── Formulário (retorna os dados) ───────────────</span>
+<span class="kw">const</span> data = <span class="kw">await</span> vex.<span class="fn">modal</span>.<span class="fn">form</span>({
+  <span class="key">title</span>: <span class="str">'Convidar membro'</span>,
+  <span class="key">fields</span>: [
+    { <span class="key">name</span>: <span class="str">'email'</span>, <span class="key">label</span>: <span class="str">'E-mail'</span>, <span class="key">type</span>: <span class="str">'email'</span>, <span class="key">required</span>: <span class="kw">true</span> },
+    { <span class="key">name</span>: <span class="str">'role'</span>,  <span class="key">label</span>: <span class="str">'Função'</span>, <span class="key">type</span>: <span class="str">'select'</span>,
+      <span class="key">options</span>: [<span class="str">'Admin'</span>, <span class="str">'Editor'</span>, <span class="str">'Viewer'</span>] },
+  ]
+})
+<span class="kw">if</span> (data) <span class="kw">await</span> <span class="fn">inviteMember</span>(data)
+
+<span class="cm">// ── Prompt (retorna string) ─────────────────────</span>
+<span class="kw">const</span> nome = <span class="kw">await</span> vex.<span class="fn">modal</span>.<span class="fn">prompt</span>({
+  <span class="key">title</span>: <span class="str">'Renomear arquivo'</span>,
+  <span class="key">defaultValue</span>: <span class="str">'relatorio.pdf'</span>,
+})
+<span class="kw">if</span> (nome) <span class="kw">await</span> <span class="fn">renameFile</span>(nome)</pre>
+      </div>
+      <div id="code-panel-2" class="code-panel">
+        <pre class="code-pre"><span class="kw">import</span> vex <span class="kw">from</span> <span class="str">'vexui'</span>
+
+<span class="cm">// ── Step Flow — Wizard multi-etapa ──────────────</span>
+<span class="kw">const</span> result = <span class="kw">await</span> vex.<span class="fn">flow</span>([
+  {
+    <span class="key">title</span>: <span class="str">'Bem-vindo!'</span>,
+    <span class="key">type</span>: <span class="str">'info'</span>,
+    <span class="key">description</span>: <span class="str">'Configure sua conta em 3 passos.'</span>,
+  },
+  {
+    <span class="key">title</span>: <span class="str">'Seus dados'</span>,
+    <span class="key">fields</span>: [
+      { <span class="key">name</span>: <span class="str">'name'</span>,  <span class="key">label</span>: <span class="str">'Nome'</span>,   <span class="key">required</span>: <span class="kw">true</span> },
+      { <span class="key">name</span>: <span class="str">'email'</span>, <span class="key">label</span>: <span class="str">'E-mail'</span>, <span class="key">required</span>: <span class="kw">true</span> },
+    ],
+    <span class="cm">// Valida antes de avançar (pode ser async)</span>
+    <span class="key">beforeNext</span>: <span class="kw">async</span> (data) => {
+      <span class="kw">const</span> exists = <span class="kw">await</span> <span class="fn">checkEmail</span>(data.email)
+      <span class="kw">if</span> (exists) <span class="kw">return</span> { <span class="key">email</span>: <span class="str">'E-mail já cadastrado'</span> }
+    }
+  },
+  {
+    <span class="key">title</span>: <span class="str">'Plano'</span>,
+    <span class="key">fields</span>: [{ <span class="key">name</span>: <span class="str">'plan'</span>, <span class="key">type</span>: <span class="str">'radio'</span>,
+      <span class="key">options</span>: [<span class="str">'Starter'</span>, <span class="str">'Pro'</span>, <span class="str">'Enterprise'</span>] }]
+  },
+  <span class="cm">// Etapa condicional — só aparece para Enterprise</span>
+  {
+    <span class="key">title</span>: <span class="str">'Empresa'</span>,
+    <span class="key">condition</span>: (data) => data.plan === <span class="str">'Enterprise'</span>,
+    <span class="key">fields</span>: [{ <span class="key">name</span>: <span class="str">'company'</span>, <span class="key">label</span>: <span class="str">'Empresa'</span>, <span class="key">required</span>: <span class="kw">true</span> }]
+  },
+])
+<span class="cm">// result = { name, email, plan, company? }</span>
+<span class="kw">if</span> (result) <span class="kw">await</span> <span class="fn">createAccount</span>(result)</pre>
+      </div>
+      <div id="code-panel-3" class="code-panel">
+        <pre class="code-pre"><span class="cm">// ── React — Hook useVex ─────────────────────────</span>
+<span class="kw">import</span> { useVex } <span class="kw">from</span> <span class="str">'vexui/react'</span>
+
+<span class="kw">function</span> <span class="fn">MeuComponente</span>() {
+  <span class="kw">const</span> vex = <span class="fn">useVex</span>()
+
+  <span class="kw">const</span> handleDelete = <span class="kw">async</span> () => {
+    <span class="kw">const</span> ok = <span class="kw">await</span> vex.<span class="fn">modal</span>.<span class="fn">confirm</span>({
+      <span class="key">title</span>: <span class="str">'Excluir?'</span>,
+      <span class="key">type</span>: <span class="str">'danger'</span>,
+    })
+    <span class="kw">if</span> (ok) {
+      <span class="kw">await</span> <span class="fn">deleteItem</span>()
+      vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="str">'Item excluído!'</span>)
+    }
+  }
+
+  <span class="kw">const</span> handleSave = <span class="kw">async</span> () => {
+    <span class="kw">const</span> id = vex.<span class="fn">alert</span>.<span class="fn">loading</span>(<span class="str">'Salvando...'</span>)
+    <span class="kw">try</span> {
+      <span class="kw">await</span> <span class="fn">save</span>()
+      vex.<span class="fn">update</span>(id, { <span class="key">type</span>: <span class="str">'success'</span>, <span class="key">message</span>: <span class="str">'Salvo!'</span> })
+    } <span class="kw">catch</span> (e) {
+      vex.<span class="fn">update</span>(id, { <span class="key">type</span>: <span class="str">'error'</span>, <span class="key">message</span>: e.message })
+    }
+  }
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">div</span>&gt;
+      &lt;<span class="fn">button</span> onClick={handleDelete}&gt;Excluir&lt;/<span class="fn">button</span>&gt;
+      &lt;<span class="fn">button</span> onClick={handleSave}&gt;Salvar&lt;/<span class="fn">button</span>&gt;
+    &lt;/<span class="fn">div</span>&gt;
+  )
+}</pre>
+      </div>
+      <div id="code-panel-4" class="code-panel">
+        <pre class="code-pre"><span class="cm">// main.js — registrar o plugin ──────────────────</span>
+<span class="kw">import</span> { createApp } <span class="kw">from</span> <span class="str">'vue'</span>
+<span class="kw">import</span> VexUI <span class="kw">from</span> <span class="str">'vexui/vue'</span>
+
+<span class="fn">createApp</span>(App).<span class="fn">use</span>(VexUI).<span class="fn">mount</span>(<span class="str">'#app'</span>)
+
+<span class="cm">// ── Composable no componente ────────────────────</span>
+&lt;<span class="fn">script</span> setup&gt;
+<span class="kw">import</span> { useVex } <span class="kw">from</span> <span class="str">'vexui/vue'</span>
+
+<span class="kw">const</span> vex = <span class="fn">useVex</span>()
+
+<span class="kw">const</span> confirmar = <span class="kw">async</span> () => {
+  <span class="kw">const</span> ok = <span class="kw">await</span> vex.<span class="fn">modal</span>.<span class="fn">confirm</span>({
+    <span class="key">title</span>: <span class="str">'Publicar artigo?'</span>,
+    <span class="key">message</span>: <span class="str">'Será visível a todos os usuários.'</span>,
+    <span class="key">type</span>: <span class="str">'info'</span>,
+  })
+  <span class="kw">if</span> (ok) {
+    <span class="kw">await</span> <span class="fn">publishArticle</span>()
+    vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="str">'Artigo publicado!'</span>)
+  }
+}
+&lt;/<span class="fn">script</span>&gt;
+
+<span class="cm">// ── Ou via plugin global ($vex) ─────────────────</span>
+<span class="kw">const</span> { proxy } = <span class="fn">getCurrentInstance</span>()
+proxy.$vex.<span class="fn">alert</span>.<span class="fn">info</span>(<span class="str">'Bem-vindo ao sistema!'</span>)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ THEMES ════════════════════════════ -->
+<section class="themes-section" id="themes">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">🎨 Temas</div>
+      <h2 class="section-title">6 temas prontos,<br><em>tokens ilimitados</em></h2>
+      <p class="section-desc">Glassmorphism por padrão. Mas cada pixel é controlável via CSS custom properties. Troque o tema inteiro com uma linha.</p>
+    </div>
+
+    <div class="themes-grid">
+      <div class="theme-card selected" onclick="selectTheme(this,'Glass')">
+        <div class="theme-preview theme-glass">
+          <div class="theme-mini-alert s">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label">Glass (padrão)</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(this,'Flat')">
+        <div class="theme-preview theme-flat">
+          <div class="theme-mini-alert s">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label" style="background:#f1f5f9;color:#0f172a">Flat</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(this,'Neon')">
+        <div class="theme-preview theme-neon">
+          <div class="theme-mini-alert s">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label" style="background:#050a12;color:#00ff7f">Neon</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(this,'Minimal')">
+        <div class="theme-preview theme-minimal">
+          <div class="theme-mini-alert s" style="padding-left:12px">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e" style="padding-left:12px">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label" style="background:#f9fafb;color:#111827">Minimal</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(this,'Pastel')">
+        <div class="theme-preview theme-pastel">
+          <div class="theme-mini-alert s">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label" style="background:#f5e6ff;color:#6b21a8">Pastel</div>
+      </div>
+      <div class="theme-card" onclick="selectTheme(this,'Outline')">
+        <div class="theme-preview theme-outline">
+          <div class="theme-mini-alert s">✓ Deploy finalizado</div>
+          <div class="theme-mini-alert e">✕ Erro na conexão</div>
+        </div>
+        <div class="theme-card-label" style="background:#111113;color:#a1a1aa">Outline</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+      <div class="code-file-bar">
+        <div class="file-dots"><span></span><span></span><span></span></div>
+        <span class="file-name">tema personalizado</span>
+      </div>
+      <pre class="code-pre"><span class="cm">/* Importe um tema pronto */</span>
+<span class="kw">import</span> <span class="str">'vexui/themes/neon.css'</span>
+
+<span class="cm">/* Ou sobrescreva apenas os tokens que quiser */</span>
+<span class="key">:root</span> {
+  --vex-radius:       <span class="num">20px</span>;
+  --vex-blur:         <span class="num">30px</span>;
+  --vex-font:         <span class="str">'Syne'</span>, sans-serif;
+  --vex-success-bg:   <span class="str">rgba(0, 40, 20, 0.9)</span>;
+  --vex-success-border: <span class="str">rgba(0, 255, 100, 0.4)</span>;
+}
+
+<span class="cm">/* Ou por instância */</span>
+vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="str">'Custom!'</span>, {
+  theme: { borderRadius: <span class="str">'24px'</span>, progressColor: <span class="str">'#ff6b6b'</span> }
+})</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COMPARISON ════════════════════════ -->
+<section class="comparison-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">vs Mercado</div>
+      <h2 class="section-title">A comparação <em>fala por si</em></h2>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Funcionalidade</th>
+          <th class="vex">VexUI</th>
+          <th class="them">SweetAlert2</th>
+          <th class="them">React Hot Toast</th>
+          <th class="them">Bootstrap Alerts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Alerts inline + fixed</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="partial">só fixed</span></td>
+          <td><span class="partial">só inline</span></td>
+        </tr>
+        <tr>
+          <td>Modals Promise-based</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Step Flow (wizard)</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Drawer built-in</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Alert atualizável em tempo real</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Fila de prioridade</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Histórico de notificações</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Glassmorphism nativo</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+          <td><span class="no">—</span></td>
+        </tr>
+        <tr>
+          <td>Temas por CSS tokens</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="partial">parcial</span></td>
+          <td><span class="partial">parcial</span></td>
+          <td><span class="partial">parcial</span></td>
+        </tr>
+        <tr>
+          <td>Framework-agnostic</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="yes">✓</span></td>
+          <td><span class="no">só React</span></td>
+          <td><span class="yes">✓</span></td>
+        </tr>
+        <tr>
+          <td>Zero dependências</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="yes">✓</span></td>
+          <td><span class="yes">✓</span></td>
+          <td><span class="no">depende do Bootstrap</span></td>
+        </tr>
+        <tr>
+          <td>ARIA / Acessibilidade completa</td>
+          <td class="vex-col"><span class="yes">✓</span></td>
+          <td><span class="partial">parcial</span></td>
+          <td><span class="partial">parcial</span></td>
+          <td><span class="partial">básico</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ FEATURES GRID ════════════════════ -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">Tudo incluso</div>
+      <h2 class="section-title">Uma biblioteca,<br><em>tudo que você precisa</em></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card"><div class="feat-icon">🎨</div><div class="feat-title">Glassmorphism nativo</div><div class="feat-desc">Blur, transparência e gradiente aplicados por padrão. Visual moderno sem esforço extra.</div></div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Zero dependências</div><div class="feat-desc">Pure JavaScript no core. Sem conflitos, sem npm hell, sem surpresas no bundle.</div></div>
+      <div class="feat-card"><div class="feat-icon">🔌</div><div class="feat-title">Framework-agnostic</div><div class="feat-desc">Funciona com React, Vue, Svelte, Angular, Vanilla e CDN. Um pacote, todos os sabores.</div></div>
+      <div class="feat-card"><div class="feat-icon">⏱</div><div class="feat-title">Barra de progresso</div><div class="feat-desc">Visual de tempo restante animado. Configurável ou permanente com <code style="font-family:var(--mono);font-size:11px">duration: 0</code>.</div></div>
+      <div class="feat-card"><div class="feat-icon">🎭</div><div class="feat-title">6 temas prontos</div><div class="feat-desc">Glass, Flat, Neon, Minimal, Pastel, Outline. Ou monte o seu com CSS tokens.</div></div>
+      <div class="feat-card"><div class="feat-icon">♿</div><div class="feat-title">Acessível (ARIA)</div><div class="feat-desc">role="alert", aria-live, focus trap em modals, teclado completo. WCAG 2.1 AA.</div></div>
+      <div class="feat-card"><div class="feat-icon">🌙</div><div class="feat-title">Dark / Light automático</div><div class="feat-desc">Detecta <code style="font-family:var(--mono);font-size:11px">prefers-color-scheme</code> e adapta todos os componentes automaticamente.</div></div>
+      <div class="feat-card"><div class="feat-icon">📦</div><div class="feat-title">TypeScript nativo</div><div class="feat-desc">Tipos completos inclusos. Autocomplete total na IDE sem configuração adicional.</div></div>
+      <div class="feat-card"><div class="feat-icon">🔄</div><div class="feat-title">Animações polidas</div><div class="feat-desc">slide, fade, scale, bounce. Respeita <code style="font-family:var(--mono);font-size:11px">prefers-reduced-motion</code> automaticamente.</div></div>
+      <div class="feat-card"><div class="feat-icon">📋</div><div class="feat-title">Formulários no modal</div><div class="feat-desc">10+ tipos de campo, validação nativa e customizada, retorno tipado via Promise.</div></div>
+      <div class="feat-card"><div class="feat-icon">🗂</div><div class="feat-title">Fila de prioridade</div><div class="feat-desc">Alerts críticos entram imediatamente. Demais são enfileirados com limite configurável.</div></div>
+      <div class="feat-card"><div class="feat-icon">~8kb</div><div class="feat-title">Bundle ultra-leve</div><div class="feat-desc">Apenas 8kb gzip para o core completo. Adapters carregados apenas quando usados.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ INSTALL ═══════════════════════════ -->
+<section class="install-section" id="install">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow-tag">Instalação</div>
+      <h2 class="section-title">Pronto em <em>30 segundos</em></h2>
+    </div>
+
+    <div class="install-grid">
+      <div>
+        <div class="install-code-block">
+          <div class="install-topbar">
+            <div class="file-dots"><span></span><span></span><span></span></div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">terminal</span>
+          </div>
+          <div class="install-pre">
+            <div style="color:var(--muted2);margin-bottom:12px"># Instale via npm, yarn ou pnpm</div>
+            <div style="color:var(--emerald)">$ npm install vexui</div>
+            <div style="color:var(--muted2);margin:12px 0 4px"># ou</div>
+            <div style="color:var(--emerald)">$ yarn add vexui</div>
+            <div style="color:var(--emerald)">$ pnpm add vexui</div>
+            <br>
+            <div style="color:var(--muted2);margin-bottom:8px"># No seu projeto</div>
+            <div><span style="color:var(--cyan)">import</span> vex <span style="color:var(--cyan)">from</span> <span style="color:#c3e88d">'vexui'</span></div>
+            <div><span style="color:var(--cyan)">import</span> <span style="color:#c3e88d">'vexui/dist/vexui.css'</span></div>
+            <br>
+            <div style="color:var(--muted2);margin-bottom:8px"># Use!</div>
+            <div>vex.<span style="color:#82aaff">alert</span>.<span style="color:#82aaff">success</span>(<span style="color:#c3e88d">'Pronto! 🎉'</span>)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="install-right">
+        <div class="install-step">
+          <div class="install-step-num">1</div>
+          <div class="install-step-content">
+            <div class="install-step-title">Instale o pacote</div>
+            <div class="install-step-desc">Uma única dependência no package.json. Zero dependências transitivas.</div>
+            <code class="install-step-code">npm install vexui</code>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">2</div>
+          <div class="install-step-content">
+            <div class="install-step-title">Importe no projeto</div>
+            <div class="install-step-desc">Dois imports: o core JS e o CSS de estilos. Ou use via CDN sem instalação.</div>
+            <code class="install-step-code">import vex from 'vexui'<br>import 'vexui/dist/vexui.css'</code>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">3</div>
+          <div class="install-step-content">
+            <div class="install-step-title">Chame onde precisar</div>
+            <div class="install-step-desc">Sem configuração inicial obrigatória. A primeira chamada já funciona.</div>
+            <code class="install-step-code">vex.alert.success('Funcionou!')</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <h2 class="cta-title">Pare de instalar<br>cinco bibliotecas<br>para fazer <em>uma coisa</em></h2>
+      <p class="cta-desc">VexUI faz tudo. Alerts, Modals, Drawers, Wizards.<br>Uma API. Um import. Resultado imediato.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="#install" class="btn-primary" style="font-size:16px;padding:16px 36px">npm install vexui →</a>
+        <a href="#" class="btn-ghost" style="font-size:16px;padding:16px 36px">Ver documentação</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">VexUI</div>
+      <div class="footer-links">
+        <a href="#">npm</a>
+        <a href="#">GitHub</a>
+        <a href="#">Docs</a>
+        <a href="#">Changelog</a>
+      </div>
+      <div class="footer-credit">MIT License · Zero dependências · Feito com ❤️</div>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /page-wrap -->
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+
+// ── Alert engine ──────────────────────────
+const ICONS = { success:'✓', error:'✕', warning:'⚠', info:'ℹ', neutral:'·', loading:'⟳' }
+
+function buildAlert({ type='info', title='', message='', duration=6000, dismissible=true, actions=[], fixed=false }) {
+  const el = document.createElement('div')
+  el.className = `vex-alert vex-${type}${fixed ? '' : ''}`
+  el.setAttribute('role','alert')
+
+  const spinner = type === 'loading'
+    ? `<div class="vx-spinner"></div>`
+    : ICONS[type] || 'ℹ'
+
+  const actHtml = actions.length ? `
+    <div class="vx-actions" style="grid-column:2">
+      ${actions.map((a,i) => `<button class="vx-act-btn ${a.variant||''}" data-i="${i}">${a.label}</button>`).join('')}
+    </div>` : ''
+
+  el.innerHTML = `
+    <div class="vx-icon">${type==='loading' ? '<div class="vx-spinner"></div>' : ICONS[type]}</div>
+    <div class="vx-body">
+      ${title ? `<div class="vx-title">${title}</div>` : ''}
+      <div class="vx-msg">${message}</div>
+    </div>
+    ${dismissible ? `<button class="vx-close">✕</button>` : ''}
+    ${actHtml}
+    ${duration > 0 ? `<div class="vx-progress" style="animation-duration:${duration}ms"></div>` : ''}
+  `
+
+  const close = () => {
+    el.classList.add('removing')
+    el.addEventListener('animationend', () => el.remove(), {once:true})
+  }
+
+  if (dismissible) el.querySelector('.vx-close').addEventListener('click', close)
+  if (duration > 0) setTimeout(close, duration)
+
+  actions.forEach((a, i) => {
+    const btn = el.querySelector(`[data-i="${i}"]`)
+    if (btn) btn.addEventListener('click', () => a.onClick ? a.onClick(close) : close())
+  })
+
+  el._close = close
+  return el
+}
+
+let alertIdCounter = 0
+const activeAlerts = {}
+
+function demoAlert(type, title, message, opts={}) {
+  const stage = document.getElementById('alert-stage')
+  const empty = document.getElementById('alert-empty')
+  if (empty) empty.remove()
+  const el = buildAlert({type, title, message, duration:7000, ...opts})
+  const id = ++alertIdCounter
+  el.dataset.id = id
+  activeAlerts[id] = el
+  stage.appendChild(el)
+  return el
+}
+
+function demoLoading() {
+  const stage = document.getElementById('alert-stage')
+  const empty = document.getElementById('alert-empty')
+  if (empty) empty.remove()
+  const el = buildAlert({type:'loading', title:'Processando', message:'Enviando arquivo para o servidor...', duration:0})
+  stage.appendChild(el)
+  let pct = 0
+  const interval = setInterval(() => {
+    pct += Math.random() * 18 + 5
+    if (pct >= 100) {
+      clearInterval(interval)
+      el.classList.add('removing')
+      el.addEventListener('animationend', () => {
+        el.remove()
+        demoAlert('success','Upload concluído!','Arquivo enviado com sucesso em 2.3s.')
+      }, {once:true})
+    } else {
+      el.querySelector('.vx-msg').textContent = `Enviando... ${Math.min(Math.round(pct),99)}%`
+    }
+  }, 300)
+}
+
+function demoWithActions() {
+  const stage = document.getElementById('alert-stage')
+  const empty = document.getElementById('alert-empty')
+  if (empty) empty.remove()
+  const el = buildAlert({
+    type:'warning', title:'Arquivo muito grande',
+    message:'48 MB detectado. Deseja compactar antes de enviar?',
+    duration:0,
+    actions:[
+      { label:'Compactar e enviar', variant:'vx-primary', onClick:(close) => { close(); setTimeout(()=>demoAlert('success','Enviado!','Arquivo compactado e enviado com sucesso.'),300) } },
+      { label:'Enviar assim mesmo', onClick:(close) => close() },
+    ]
+  })
+  stage.appendChild(el)
+}
+
+function demoMultiple() {
+  const stage = document.getElementById('alert-stage')
+  const empty = document.getElementById('alert-empty')
+  if (empty) empty.remove()
+  const items = [
+    {type:'success', title:'Usuário criado',    message:'joao@email.com adicionado.'},
+    {type:'info',    title:'Deploy iniciado',   message:'v3.1.0 em processamento...'},
+    {type:'warning', title:'Sessão expirando',  message:'Você será desconectado em 5min.'},
+  ]
+  items.forEach((item, i) => {
+    setTimeout(() => {
+      const el = buildAlert({...item, duration:6000+i*1000})
+      stage.appendChild(el)
+    }, i * 220)
+  })
+}
+
+function demoFixed(pos, type, title, message) {
+  const container = document.getElementById(`vex-fixed-${pos}`)
+  const el = buildAlert({type, title, message, duration:5000, fixed:true})
+  container.appendChild(el)
+}
+
+// ── Modals ─────────────────────────────
+function createBackdrop(modalEl) {
+  const bd = document.createElement('div')
+  bd.className = 'vex-backdrop'
+  bd.appendChild(modalEl)
+  document.body.appendChild(bd)
+
+  const closeAll = () => {
+    bd.classList.add('closing')
+    modalEl.classList.add('closing')
+    setTimeout(() => bd.remove(), 260)
+  }
+
+  bd.addEventListener('click', e => { if (e.target===bd) closeAll() })
+  const esc = (e) => { if (e.key==='Escape') { closeAll(); document.removeEventListener('keydown', esc) } }
+  document.addEventListener('keydown', esc)
+  return closeAll
+}
+
+function openDeleteModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.innerHTML = `
+    <div class="modal-hdr"><div></div><button class="modal-x">✕</button></div>
+    <div class="modal-bdy">
+      <div class="modal-icon danger">🗑</div>
+      <div class="modal-title">Excluir projeto?</div>
+      <div class="modal-desc">Você está prestes a excluir permanentemente o projeto <span class="modal-hi">"Dashboard Analytics"</span>. Todos os dados e configurações serão removidos. Esta ação <span class="modal-hi">não pode ser desfeita</span>.</div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn cancel">Cancelar</button>
+      <button class="modal-btn danger">Sim, excluir</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.cancel').addEventListener('click', close)
+  m.querySelector('.danger').addEventListener('click', () => {
+    close()
+    setTimeout(() => demoFixed('top','success','Projeto excluído','Dashboard Analytics foi removido permanentemente.'), 350)
+  })
+}
+
+function openInfoModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.innerHTML = `
+    <div class="modal-hdr"><div></div><button class="modal-x">✕</button></div>
+    <div class="modal-bdy">
+      <div class="modal-icon info">ℹ</div>
+      <div class="modal-title">Nova política de privacidade</div>
+      <div class="modal-desc">Atualizamos nossa política em 1º de Janeiro de 2025. As principais mudanças incluem: coleta de dados reduzida, opção de exportar seus dados a qualquer momento e prazo de exclusão de 30 dias após solicitação.<br><br>Ao continuar usando o sistema, você concorda com os novos termos.</div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn cancel">Ler política</button>
+      <button class="modal-btn success">Entendido</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.cancel').addEventListener('click', close)
+  m.querySelector('.success').addEventListener('click', close)
+}
+
+function openFormModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.innerHTML = `
+    <div class="modal-hdr"><div></div><button class="modal-x">✕</button></div>
+    <div class="modal-bdy">
+      <div class="modal-icon info" style="font-size:20px">✉</div>
+      <div class="modal-title">Convidar membro</div>
+      <div class="modal-desc" style="margin-bottom:20px">Preencha os dados para enviar o convite por e-mail.</div>
+    </div>
+    <div class="modal-form">
+      <div class="form-row2">
+        <div class="form-grp"><label class="form-lbl">Nome</label><input class="form-inp" placeholder="João Silva" id="inv-name"></div>
+        <div class="form-grp"><label class="form-lbl">E-mail</label><input class="form-inp" placeholder="joao@empresa.com" type="email" id="inv-email"></div>
+      </div>
+      <div class="form-grp">
+        <label class="form-lbl">Função</label>
+        <select class="form-sel"><option>Admin</option><option>Editor</option><option>Viewer</option></select>
+      </div>
+      <div class="form-grp">
+        <label class="form-lbl">Mensagem (opcional)</label>
+        <textarea class="form-tex" placeholder="Olá! Estou te convidando para..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn cancel">Cancelar</button>
+      <button class="modal-btn primary">Enviar convite</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.cancel').addEventListener('click', close)
+  m.querySelector('.primary').addEventListener('click', () => {
+    const email = document.getElementById('inv-email').value
+    if (!email) { document.getElementById('inv-email').style.borderColor='rgba(239,68,68,.5)'; return }
+    close()
+    setTimeout(() => demoFixed('top','success','Convite enviado',`Um e-mail foi enviado para ${email}.`), 350)
+  })
+}
+
+function openPromptModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.innerHTML = `
+    <div class="modal-hdr"><div></div><button class="modal-x">✕</button></div>
+    <div class="modal-bdy">
+      <div class="modal-icon info" style="font-size:20px">✎</div>
+      <div class="modal-title">Renomear arquivo</div>
+      <div class="modal-desc" style="margin-bottom:16px">Digite o novo nome para o arquivo.</div>
+      <div class="form-grp" style="margin-bottom:8px">
+        <label class="form-lbl">Nome do arquivo</label>
+        <input class="form-inp" id="prompt-val" value="relatorio.pdf" placeholder="relatorio-final.pdf">
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn cancel">Cancelar</button>
+      <button class="modal-btn primary">Renomear</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.cancel').addEventListener('click', close)
+  m.querySelector('.primary').addEventListener('click', () => {
+    const val = document.getElementById('prompt-val').value.trim()
+    if (!val || val.length < 3) { document.getElementById('prompt-val').style.borderColor='rgba(239,68,68,.5)'; return }
+    close()
+    setTimeout(() => demoFixed('top','success','Arquivo renomeado',`"${val}" salvo com sucesso.`), 350)
+  })
+}
+
+function openImageModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.style.maxWidth = '580px'
+  m.innerHTML = `
+    <div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
+      <div style="width:100%;height:100%;background:url('https://images.unsplash.com/photo-1614854262318-831574f15f1f?w=700&q=80') center/cover;"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(10,14,26,0.95))"></div>
+      <button class="modal-x" style="position:absolute;top:14px;right:14px;z-index:2">✕</button>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:20px 24px;z-index:1">
+        <div style="font-size:18px;font-weight:800;color:#fff;margin-bottom:4px">Montanhas dos Alpes</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.6)">Fotografia · Unsplash</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding:16px 24px 0;flex-wrap:wrap">
+      ${['📷 RAW · 24MP','4K · 3840×2160','4.2 MB','Jan 2025'].map(t=>`<span style="padding:4px 10px;border-radius:100px;border:1px solid var(--border2);background:var(--surface);font-family:var(--mono);font-size:11px;color:var(--muted)">${t}</span>`).join('')}
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn cancel">Fechar</button>
+      <button class="modal-btn primary">⬇ Download</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.cancel').addEventListener('click', close)
+  m.querySelector('.primary').addEventListener('click', () => {
+    close()
+    setTimeout(() => demoFixed('bottom','success','Download iniciado','Arquivo salvo em Downloads.'), 350)
+  })
+}
+
+function openCustomModal() {
+  const m = document.createElement('div')
+  m.className = 'vex-modal'
+  m.innerHTML = `
+    <div class="modal-hdr">
+      <div style="font-size:16px;font-weight:700">✦ Modal Customizado</div>
+      <button class="modal-x">✕</button>
+    </div>
+    <div class="modal-bdy" style="padding-bottom:20px">
+      <div style="margin-top:16px;padding:24px;border-radius:12px;border:1.5px dashed rgba(99,102,241,0.35);background:rgba(99,102,241,0.04);text-align:center">
+        <div style="font-size:28px;margin-bottom:10px">🎨</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px">Conteúdo completamente livre</div>
+        <div style="font-size:13px;color:var(--muted)">Passe qualquer HTML string ou<br>elemento DOM como conteúdo.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+        <div style="padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface)">
+          <div style="font-size:11px;color:var(--muted2);margin-bottom:4px;font-family:var(--mono)">TIPO</div>
+          <div style="font-size:13px;font-weight:600">HTML / DOM</div>
+        </div>
+        <div style="padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface)">
+          <div style="font-size:11px;color:var(--muted2);margin-bottom:4px;font-family:var(--mono)">RETORNO</div>
+          <div style="font-size:13px;font-weight:600">{ close }</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-btn primary">Fechar</button>
+    </div>`
+  const close = createBackdrop(m)
+  m.querySelector('.modal-x').addEventListener('click', close)
+  m.querySelector('.primary').addEventListener('click', close)
+}
+
+function openDrawerModal() {
+  demoAlert('info','Drawer aberto','Em produção, isso seria um painel lateral real com filtros e formulários.')
+}
+
+// ── Inline editing ──────────────────────
+function startInlineEdit() {
+  const el = document.getElementById('inline-title')
+  if (el.querySelector('input')) return
+  const current = 'Dashboard Analytics'
+  el.innerHTML = ''
+  el.style.padding = '0'
+  const inp = document.createElement('input')
+  inp.value = current
+  inp.style.cssText = `
+    background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.5);
+    border-radius: 8px; padding: 6px 12px; font-size: 20px; font-weight: 700;
+    color: var(--text); font-family: var(--sans); outline: none; width: 100%;
+  `
+  el.appendChild(inp)
+  inp.focus(); inp.select()
+
+  const confirm = () => {
+    const val = inp.value.trim() || current
+    el.style.padding = '6px 10px'
+    el.innerHTML = val + ' ✎'
+    demoFixed('top','success','Nome alterado',`Projeto renomeado para "${val}".`)
+  }
+  inp.addEventListener('blur', confirm)
+  inp.addEventListener('keydown', e => { if (e.key==='Enter') confirm(); if(e.key==='Escape'){ el.style.padding='6px 10px'; el.innerHTML=current+' ✎' } })
+}
+
+// ── Step flow animation ─────────────────
+let flowStep = 2
+function flowNext() {
+  flowStep++
+  if (flowStep > 3) flowStep = 1
+  document.querySelectorAll('.fs-dot').forEach((d, i) => {
+    d.className = 'fs-dot'
+    if (i+1 < flowStep) d.classList.add('done')
+    if (i+1 === flowStep) d.classList.add('active')
+    d.querySelector('.fs-circle').textContent = i+1 < flowStep ? '✓' : (i+1)
+  })
+}
+
+// ── Code tabs ──────────────────────────
+const codeFiles = ['alerts.js','modals.js','flow.js','React.jsx','Vue.vue']
+function switchCode(idx, tab) {
+  document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'))
+  document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'))
+  tab.classList.add('active')
+  document.getElementById(`code-panel-${idx}`).classList.add('active')
+  document.getElementById('code-filename').textContent = codeFiles[idx]
+}
+
+function copyCode(btn) {
+  const panel = document.querySelector('.code-panel.active pre')
+  if (panel) navigator.clipboard.writeText(panel.textContent)
+  btn.textContent = 'copied!'
+  setTimeout(() => btn.textContent = 'copy', 2000)
+}
+
+// ── Theme selector ──────────────────────
+function selectTheme(card, name) {
+  document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'))
+  card.classList.add('selected')
+}
+
+// ── Smooth scroll for nav ───────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'))
+    if (target) { e.preventDefault(); target.scrollIntoView({behavior:'smooth', block:'start'}) }
+  })
+})
+
+</script>
+</body>
+</html>

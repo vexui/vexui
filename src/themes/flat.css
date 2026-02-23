@@ -1,0 +1,47 @@
+/* VexUI Flat Theme */
+:root {
+  --vex-blur: 0px;
+  --vex-backdrop-blur: 0px;
+  --vex-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  --vex-shadow-modal: 0 10px 25px rgba(0,0,0,0.1);
+  --vex-radius-alert: 6px;
+  --vex-radius-modal: 12px;
+
+  /* Light Flat Colors */
+  --vex-success-bg:      #dcfce7;
+  --vex-success-border:  #86efac;
+  --vex-success-text:    #166534;
+  --vex-success-accent:  #16a34a;
+  --vex-success-icon-bg: #bbf7d0;
+
+  --vex-error-bg:      #fee2e2;
+  --vex-error-border:  #fca5a5;
+  --vex-error-text:    #991b1b;
+  --vex-error-accent:  #dc2626;
+  --vex-error-icon-bg: #fecaca;
+
+  --vex-warning-bg:      #fef3c7;
+  --vex-warning-border:  #fcd34d;
+  --vex-warning-text:    #92400e;
+  --vex-warning-accent:  #d97706;
+  --vex-warning-icon-bg: #fde68a;
+
+  --vex-info-bg:      #e0e7ff;
+  --vex-info-border:  #a5b4fc;
+  --vex-info-text:    #3730a3;
+  --vex-info-accent:  #4f46e5;
+  --vex-info-icon-bg: #c7d2fe;
+
+  --vex-neutral-bg:      #f1f5f9;
+  --vex-neutral-border:  #cbd5e1;
+  --vex-neutral-text:    #0f172a;
+  --vex-neutral-accent:  #64748b;
+  --vex-neutral-icon-bg: #e2e8f0;
+
+  --vex-modal-bg:      #ffffff;
+  --vex-modal-border:  #e2e8f0;
+  --vex-backdrop-bg:   rgba(0,0,0,0.4);
+  
+  --vex-drawer-bg:     #ffffff;
+  --vex-drawer-border: #e2e8f0;
+}

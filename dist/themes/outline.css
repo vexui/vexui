@@ -1,0 +1,18 @@
+/* VexUI Outline Theme */
+:root {
+  --vex-blur: 0px;
+  --vex-backdrop-blur: 8px;
+  --vex-border-width: 1.5px;
+  
+  --vex-success-bg:      transparent;
+  --vex-success-border:  rgba(34, 197, 94, 0.7);
+  --vex-success-text:    #4ade80;
+  
+  --vex-error-bg:      transparent;
+  --vex-error-border:  rgba(239, 68, 68, 0.7);
+  --vex-error-text:    #f87171;
+  
+  --vex-modal-bg:      #09090b;
+  --vex-modal-border:  rgba(255,255,255,0.2);
+  --vex-neutral-text:  #a1a1aa;
+}

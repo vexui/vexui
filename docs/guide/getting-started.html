@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introdução - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html" class="active">Instalação</a>
+                    <a href="theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html">Alertas</a>
+                    <a href="modals.html">Modais</a>
+                    <a href="step-flow.html">Step Flow</a>
+                    <a href="drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Introdução</h1>
+                <p class="lead">Uma biblioteca moderna de feedback visual para a web, focada em simplicidade e design.</p>
+            </header>
+
+            <section>
+                <h2>O que é o VexUI?</h2>
+                <p>O VexUI é uma biblioteca completa de componentes de interação temporária: Alertas, Modais, Drawers e Wizards. Ela foi projetada para substituir múltiplas dependências (como sweetalert, toastr, sidebar-js) por uma única solução coesa e leve.</p>
+                
+                <div class="grid-2">
+                    <div class="feature-card">
+                        <h3>⚡ Zero Dependências</h3>
+                        <p>Escrito em TypeScript puro, sem dependências de runtime. Funciona com React, Vue, Svelte ou Vanilla.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🎨 Glassmorphism</h3>
+                        <p>Design moderno pronto para uso, com efeitos de blur e transparência nativos.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🤝 Promise-based</h3>
+                        <p>Interações assíncronas simples usando async/await para modais e confirmações.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📱 Responsivo</h3>
+                        <p>Adaptável a qualquer tamanho de tela com suporte a gestos e acessibilidade.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Instalação</h2>
+                <p>Você pode instalar o VexUI via npm ou usar diretamente via CDN.</p>
+
+                <h3>NPM</h3>
+                <pre><code class="language-bash">npm install vex-ui</code></pre>
+
+                <h3>CDN</h3>
+                <pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/vex-ui/dist/vex-ui.css"&gt;
+&lt;script src="https://unpkg.com/vex-ui/dist/vex-ui.umd.js"&gt;&lt;/script&gt;</code></pre>
+            </section>
+
+            <section>
+                <h2>Exemplo Rápido</h2>
+                <p>Veja como é simples criar um alerta e um modal de confirmação.</p>
+
+                <div class="code-block">
+                    <pre><code class="language-javascript">import { vex } from 'vex-ui';
+
+// Mostrar um alerta de sucesso
+vex.alert.success('Bem-vindo ao VexUI!');
+
+// Pedir confirmação
+const confirmed = await vex.modal.confirm({
+    title: 'Continuar?',
+    message: 'Deseja prosseguir com a instalação?',
+    type: 'info'
+});
+
+if (confirmed) {
+    console.log('Usuário confirmou!');
+}</code></pre>
+                </div>
+                
+                <div class="demo-box">
+                    <button class="btn btn-primary" id="demo-btn">Rodar Exemplo</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+        
+        document.getElementById('demo-btn').addEventListener('click', async () => {
+            vex.alert.success('Bem-vindo ao VexUI!');
+            
+            setTimeout(async () => {
+                const confirmed = await vex.modal.confirm({
+                    title: 'Continuar?',
+                    message: 'Deseja prosseguir com a instalação?',
+                    type: 'info'
+                });
+                
+                if (confirmed) {
+                    vex.alert.info('Usuário confirmou!');
+                } else {
+                    vex.alert.neutral('Cancelado pelo usuário.');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

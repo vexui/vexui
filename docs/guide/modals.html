@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modals - VexUI</title>
+    <link rel="stylesheet" href="../../src/themes/tokens.css">
+    <link rel="stylesheet" href="../assets/docs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body class="vex-docs">
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VexUI</span>
+            </div>
+            <nav>
+                <div class="nav-group">
+                    <h3>Começando</h3>
+                    <a href="getting-started.html">Instalação</a>
+                    <a href="theming.html">Temas</a>
+                </div>
+                <div class="nav-group">
+                    <h3>Componentes</h3>
+                    <a href="alerts.html">Alertas</a>
+                    <a href="modals.html" class="active">Modais</a>
+                    <a href="step-flow.html">Step Flow</a>
+                    <a href="drawer.html">Drawers</a>
+                </div>
+                <div class="nav-group">
+                    <h3>API</h3>
+                    <a href="../api/reference.html">Referência Completa</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <header class="page-header">
+                <h1>Modals</h1>
+                <p class="lead">Diálogos modais para confirmação, informação ou formulários complexos.</p>
+            </header>
+
+            <section>
+                <h2>Confirmação</h2>
+                <p>O método <code>vex.modal.confirm()</code> retorna uma Promise que resolve para <code>true</code> ou <code>false</code>.</p>
+                
+                <div class="demo-box">
+                    <button class="btn btn-primary" id="btn-confirm">Abrir Confirmação</button>
+                </div>
+
+                <pre><code class="language-javascript">const result = await vex.modal.confirm({
+    title: 'Excluir arquivo?',
+    message: 'Esta ação não pode ser desfeita.',
+    type: 'danger',
+    confirmLabel: 'Excluir',
+    cancelLabel: 'Cancelar'
+});
+
+if (result) {
+    // Usuário confirmou
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Formulários</h2>
+                <p>Gere formulários dinâmicos com validação integrada usando <code>vex.modal.form()</code>.</p>
+
+                <div class="demo-box">
+                    <button class="btn" id="btn-form">Abrir Formulário</button>
+                </div>
+
+                <pre><code class="language-javascript">const data = await vex.modal.form({
+    title: 'Login',
+    submitLabel: 'Entrar',
+    fields: [
+        { name: 'email', label: 'E-mail', type: 'email', required: true },
+        { name: 'password', label: 'Senha', type: 'password', required: true }
+    ]
+});
+
+if (data) {
+    console.log(data.email, data.password);
+}</code></pre>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../src/index.ts" type="module"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <script type="module">
+        import { vex } from '../../src/index.ts';
+
+        document.getElementById('btn-confirm').addEventListener('click', async () => {
+            const result = await vex.modal.confirm({
+                title: 'Excluir arquivo?',
+                message: 'Esta ação não pode ser desfeita e você perderá todos os dados.',
+                type: 'danger',
+                confirmLabel: 'Sim, excluir',
+                cancelLabel: 'Não, cancelar'
+            });
+            
+            if (result) vex.alert.success('Arquivo excluído!');
+            else vex.alert.neutral('Operação cancelada.');
+        });
+
+        document.getElementById('btn-form').addEventListener('click', async () => {
+            const data = await vex.modal.form({
+                title: 'Criar Conta',
+                submitLabel: 'Cadastrar',
+                fields: [
+                    { name: 'name', label: 'Nome Completo', type: 'text', required: true, placeholder: 'Seu nome' },
+                    { name: 'role', label: 'Função', type: 'select', options: ['Admin', 'User', 'Guest'] }
+                ]
+            });
+            
+            if (data) {
+                vex.alert.success(`Usuário ${data.name} (${data.role}) criado!`);
+            }
+        });
+    </script>
+</body>
+</html>
