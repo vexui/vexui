@@ -1,15 +1,18 @@
 {
-  "name": "vexui",
-  "version": "1.0.0",
+  "name": "vex-ui-kit",
+  "version": "1.0.1",
   "description": "Sistema completo de feedback visual — Alerts, Modals, Drawers, Step Flows. Zero deps.",
-  "main": "dist/vexui.cjs.js",
-  "module": "dist/vexui.esm.js",
-  "types": "dist/vexui.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "dist/vex-ui-kit.cjs.js",
+  "module": "dist/vex-ui-kit.esm.js",
+  "types": "dist/vex-ui-kit.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/vexui.d.ts",
-      "import": "./dist/vexui.esm.js",
-      "require": "./dist/vexui.cjs.js"
+      "types": "./dist/vex-ui-kit.d.ts",
+      "import": "./dist/vex-ui-kit.esm.js",
+      "require": "./dist/vex-ui-kit.cjs.js"
     },
     "./react": {
       "types": "./dist/adapters/react.d.ts",
@@ -27,7 +30,7 @@
       "require": "./dist/adapters/svelte.cjs.js"
     },
     "./themes/*": "./dist/themes/*",
-    "./css": "./dist/vexui.css"
+    "./css": "./dist/vex-ui-kit.css"
   },
   "files": [
     "dist",

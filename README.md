@@ -6,13 +6,13 @@
 
 Alerts · Modals · Drawers · Step Flows · Inline Prompts
 
-[![npm version](https://img.shields.io/badge/npm-v1.0.0-4F46E5?style=flat-square)](https://npmjs.com/package/vexui)
+[![npm version](https://img.shields.io/badge/npm-v1.0.0-4F46E5?style=flat-square)](https://npmjs.com/package/vex-ui-kit)
 [![license](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![zero deps](https://img.shields.io/badge/deps-zero-06B6D4?style=flat-square)](#)
 [![gzip](https://img.shields.io/badge/gzip-~8kb-f59e0b?style=flat-square)](#)
 
 ```bash
-npm install vexui
+npm install vex-ui-kit
 ```
 
 </div>
@@ -44,7 +44,7 @@ VexUI é uma biblioteca JavaScript de **feedback visual** que substitui completa
 Os componentes se comportam como **banners visuais ricos** — inspirados nos Alerts do Bootstrap, mas com glassmorphism, animações polidas, suporte a ações, filas de prioridade e muito mais.
 
 ```js
-import vex from 'vexui'
+import vex from 'vex-ui-kit'
 
 // Simples assim
 vex.alert.success('Arquivo salvo com sucesso!')
@@ -106,9 +106,9 @@ if (ok) await deleteProject(id)
 
 | Adapter | Tecnologia |
 |---|---|
-| `vexui/react` | React 18+ (hook) |
-| `vexui/vue` | Vue 3 (plugin + composable) |
-| `vexui/svelte` | Svelte (store) |
+| `vex-ui-kit/react` | React 18+ (hook) |
+| `vex-ui-kit/vue` | Vue 3 (plugin + composable) |
+| `vex-ui-kit/svelte` | Svelte (store) |
 
 > **Zero dependências no core.** Os adapters para frameworks são opcionais e separados.
 
@@ -130,8 +130,8 @@ pnpm add vexui
 ### Via CDN (sem instalação)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vexui/dist/vexui.css">
-<script src="https://cdn.jsdelivr.net/npm/vexui/dist/vexui.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vex-ui-kit/dist/vex-ui-kit.css">
+<script src="https://cdn.jsdelivr.net/npm/vex-ui-kit/dist/vex-ui-kit.umd.js"></script>
 
 <script>
   VexUI.alert.success('Funciona em qualquer projeto!')
@@ -142,11 +142,11 @@ pnpm add vexui
 
 ```js
 // ES Modules (recomendado)
-import vex from 'vexui'
-import 'vexui/dist/vexui.css'
+import vex from 'vex-ui-kit'
+import 'vex-ui-kit/dist/vex-ui-kit.css'
 
 // CommonJS
-const vex = require('vexui')
+const vex = require('vex-ui-kit')
 ```
 
 ---
@@ -643,12 +643,12 @@ vex.configure({
 
 ```js
 // Importar no seu CSS/JS
-import 'vexui/themes/glass'    // Glassmorphism (padrão)
-import 'vexui/themes/flat'     // Flat design, sem blur
-import 'vexui/themes/outline'  // Apenas bordas
-import 'vexui/themes/minimal'  // Ultra-discreto
-import 'vexui/themes/neon'     // Neon / cyberpunk
-import 'vexui/themes/pastel'   // Tons suaves
+import 'vex-ui-kit/themes/glass'    // Glassmorphism (padrão)
+import 'vex-ui-kit/themes/flat'     // Flat design, sem blur
+import 'vex-ui-kit/themes/outline'  // Apenas bordas
+import 'vex-ui-kit/themes/minimal'  // Ultra-discreto
+import 'vex-ui-kit/themes/neon'     // Neon / cyberpunk
+import 'vex-ui-kit/themes/pastel'   // Tons suaves
 ```
 
 ### Alternar Dark / Light
@@ -698,8 +698,8 @@ Todos os componentes são construídos seguindo **WCAG 2.1 AA** e **WAI-ARIA 1.2
 ### Vanilla JavaScript
 
 ```js
-import vex from 'vexui'
-import 'vexui/dist/vexui.css'
+import vex from 'vex-ui-kit'
+import 'vex-ui-kit/dist/vex-ui-kit.css'
 
 vex.alert.success('Pronto!')
 ```
@@ -707,7 +707,7 @@ vex.alert.success('Pronto!')
 ### React
 
 ```jsx
-import { useVex } from 'vexui/react'
+import { useVex } from 'vex-ui-kit/react'
 
 function MeuComponente() {
   const vex = useVex()
@@ -728,13 +728,13 @@ function MeuComponente() {
 
 ```js
 // main.js
-import VexUI from 'vexui/vue'
+import VexUI from 'vexie
 app.use(VexUI)
 ```
 
 ```vue
 <script setup>
-import { useVex } from 'vexui/vue'
+import { useVex } from 'vex-ui-kit/vue'
 const vex = useVex()
 
 const confirmar = async () => {
@@ -825,6 +825,6 @@ MIT © VexUI
 
 <div align="center">
 
-Feito com ❤️ — **[npm](https://npmjs.com/package/vexui)** · **[Documentação](https://vexui.dev)** · **[Changelog](./CHANGELOG.md)**
+Feito com ❤️ — **[npm](https://npmjs.com/package/vex-ui-kit)** · **[Documentação](https://vexui.dev)** · **[Changelog](./CHANGELOG.md)**
 
 </div>

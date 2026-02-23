@@ -3,7 +3,7 @@ import { cp } from 'fs/promises'
 
 export default defineConfig({
   entry: {
-    'vexui': 'src/index.ts',
+    'vex-ui-kit': 'src/index.ts',
     'adapters/react': 'src/adapters/react.ts',
     'adapters/vue': 'src/adapters/vue.ts',
     'adapters/svelte': 'src/adapters/svelte.ts',
@@ -25,6 +25,6 @@ export default defineConfig({
   },
   onSuccess: async () => {
     await cp('src/themes', 'dist/themes', { recursive: true })
-    await cp('src/themes/tokens.css', 'dist/vexui.css')
+    await cp('src/themes/tokens.css', 'dist/vex-ui-kit.css')
   },
 })

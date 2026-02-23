@@ -1134,12 +1134,13 @@ footer {
   <div class="nav-logo">VexUI</div>
   <div class="nav-links">
     <a href="guide/getting-started.html">Documentação</a>
+    <a href="https://github.com/vexui/vex-ui-kit" target="_blank">GitHub</a>
     <a href="#alerts">Alerts</a>
     <a href="#modals">Modals</a>
     <a href="#exclusives">Exclusivos</a>
     <a href="#themes">Temas</a>
     <a href="#install">Instalação</a>
-    <a href="#install" class="nav-cta">npm install vexui →</a>
+    <a href="#install" class="nav-cta">npm install vex-ui-kit →</a>
   </div>
 </nav>
 
@@ -1186,7 +1187,7 @@ footer {
       <div class="mockup-window">
         <div class="mockup-topbar">
           <div class="mock-dots"><span></span><span></span><span></span></div>
-          <div class="mock-url">vexui.dev/demo</div>
+          <div class="mock-url">vex-ui-kit.dev/demo</div>
         </div>
         <div class="mockup-body">
           <div class="preview-alert pa-success">
@@ -1641,7 +1642,7 @@ footer {
         <button class="file-copy" onclick="copyCode(this)">copy</button>
       </div>
       <div id="code-panel-0" class="code-panel active">
-        <pre class="code-pre"><span class="kw">import</span> vex <span class="kw">from</span> <span class="str">'vexui'</span>
+        <pre class="code-pre"><span class="kw">import</span> vex <span class="kw">from</span> <span class="str">'vex-ui-kit'</span>
 
 <span class="cm">// ── Uso básico ─────────────────────────────────</span>
 vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="str">'Arquivo salvo com sucesso!'</span>)
@@ -1776,13 +1777,13 @@ vex.<span class="fn">update</span>(id, { <span class="key">type</span>: <span cl
       <div id="code-panel-4" class="code-panel">
         <pre class="code-pre"><span class="cm">// main.js — registrar o plugin ──────────────────</span>
 <span class="kw">import</span> { createApp } <span class="kw">from</span> <span class="str">'vue'</span>
-<span class="kw">import</span> VexUI <span class="kw">from</span> <span class="str">'vexui/vue'</span>
+<span class="kw">import</span> VexUI <span class="kw">from</span> <span class="str">'vex-ui-kit/vue'</span>
 
 <span class="fn">createApp</span>(App).<span class="fn">use</span>(VexUI).<span class="fn">mount</span>(<span class="str">'#app'</span>)
 
 <span class="cm">// ── Composable no componente ────────────────────</span>
 &lt;<span class="fn">script</span> setup&gt;
-<span class="kw">import</span> { useVex } <span class="kw">from</span> <span class="str">'vexui/vue'</span>
+<span class="kw">import</span> { useVex } <span class="kw">from</span> <span class="str">'vex-ui-kit/vue'</span>
 
 <span class="kw">const</span> vex = <span class="fn">useVex</span>()
 
@@ -1867,7 +1868,7 @@ proxy.$vex.<span class="fn">alert</span>.<span class="fn">info</span>(<span clas
         <span class="file-name">tema personalizado</span>
       </div>
       <pre class="code-pre"><span class="cm">/* Importe um tema pronto */</span>
-<span class="kw">import</span> <span class="str">'vexui/themes/neon.css'</span>
+<span class="kw">import</span> <span class="str">'vex-ui-kit/themes/neon.css'</span>
 
 <span class="cm">/* Ou sobrescreva apenas os tokens que quiser */</span>
 <span class="key">:root</span> {
@@ -2040,8 +2041,8 @@ vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="s
             <div style="color:var(--emerald)">$ pnpm add vexui</div>
             <br>
             <div style="color:var(--muted2);margin-bottom:8px"># No seu projeto</div>
-            <div><span style="color:var(--cyan)">import</span> vex <span style="color:var(--cyan)">from</span> <span style="color:#c3e88d">'vexui'</span></div>
-            <div><span style="color:var(--cyan)">import</span> <span style="color:#c3e88d">'vexui/dist/vexui.css'</span></div>
+            <div><span style="color:var(--cyan)">import</span> vex <span style="color:var(--cyan)">from</span> <span style="color:#c3e88d">'vex-ui-kit'</span></div>
+            <div><span style="color:var(--cyan)">import</span> <span style="color:#c3e88d">'vex-ui-kit/dist/vex-ui-kit.css'</span></div>
             <br>
             <div style="color:var(--muted2);margin-bottom:8px"># Use!</div>
             <div>vex.<span style="color:#82aaff">alert</span>.<span style="color:#82aaff">success</span>(<span style="color:#c3e88d">'Pronto! 🎉'</span>)</div>
@@ -2055,7 +2056,7 @@ vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="s
           <div class="install-step-content">
             <div class="install-step-title">Instale o pacote</div>
             <div class="install-step-desc">Uma única dependência no package.json. Zero dependências transitivas.</div>
-            <code class="install-step-code">npm install vexui</code>
+            <code class="install-step-code">npm install vex-ui-kit</code>
           </div>
         </div>
         <div class="install-step">
@@ -2063,7 +2064,7 @@ vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="s
           <div class="install-step-content">
             <div class="install-step-title">Importe no projeto</div>
             <div class="install-step-desc">Dois imports: o core JS e o CSS de estilos. Ou use via CDN sem instalação.</div>
-            <code class="install-step-code">import vex from 'vexui'<br>import 'vexui/dist/vexui.css'</code>
+            <code class="install-step-code">import vex from 'vex-ui-kit'<br>import 'vex-ui-kit/css'</code>
           </div>
         </div>
         <div class="install-step">
@@ -2086,7 +2087,7 @@ vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="s
       <h2 class="cta-title">Pare de instalar<br>cinco bibliotecas<br>para fazer <em>uma coisa</em></h2>
       <p class="cta-desc">VexUI faz tudo. Alerts, Modals, Drawers, Wizards.<br>Uma API. Um import. Resultado imediato.</p>
       <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-        <a href="#install" class="btn-primary" style="font-size:16px;padding:16px 36px">npm install vexui →</a>
+        <a href="#install" class="btn-primary" style="font-size:16px;padding:16px 36px">npm install vex-ui-kit →</a>
         <a href="#" class="btn-ghost" style="font-size:16px;padding:16px 36px">Ver documentação</a>
       </div>
     </div>
@@ -2099,10 +2100,10 @@ vex.<span class="fn">alert</span>.<span class="fn">success</span>(<span class="s
     <div class="footer-inner">
       <div class="footer-logo">VexUI</div>
       <div class="footer-links">
-        <a href="#">npm</a>
-        <a href="#">GitHub</a>
-        <a href="#">Docs</a>
-        <a href="#">Changelog</a>
+        <a href="https://www.npmjs.com/package/vex-ui-kit" target="_blank">npm</a>
+        <a href="https://github.com/vexui/vex-ui-kit" target="_blank">GitHub</a>
+        <a href="guide/getting-started.html">Docs</a>
+        <a href="https://github.com/vexui/vex-ui-kit/releases" target="_blank">Changelog</a>
       </div>
       <div class="footer-credit">MIT License · Zero dependências · Feito com ❤️</div>
     </div>
